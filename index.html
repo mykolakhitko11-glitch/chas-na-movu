@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Запис — Час на мову</title>
+    <style>
+        :root {
+            --primary-color: #4A90E2;
+            --secondary-color: #f39c12;
+            --text-color: #2c3e50;
+            --bg-color: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            background: #fff;
+            margin: 0 auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 28px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        p.subtitle {
+            font-style: italic;
+            color: #7f8c8d;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input[type="text"],
+        input[type="tel"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+        }
+
+        .checkbox-item input {
+            margin-right: 10px;
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #357ABD;
+        }
+
+        @media (max-width: 480px) {
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>ЧАС НА МОВУ</h1>
+        <p class="subtitle">Приватна школа іноземних мов</p>
+    </header>
+
+    <form action="#" method="POST">
+        <!-- Контактні дані -->
+        <div class="form-group">
+            <label for="fullname">Прізвище та Ім'я</label>
+            <input type="text" id="fullname" name="fullname" placeholder="Введіть ваше ПІБ" required>
+        </div>
+
+        <div class="form-group">
+            <label for="phone">Номер телефону</label>
+            <input type="tel" id="phone" name="phone" placeholder="+380" required>
+        </div>
+
+        <!-- Вікова група -->
+        <div class="form-group">
+            <label for="age-group">Вікова група (для кого навчання?)</label>
+            <select id="age-group" name="age-group" required>
+                <option value="" disabled selected>Оберіть вік</option>
+                <option value="3-5">3-5 років</option>
+                <option value="6-8">6-8 років</option>
+                <option value="9-10">9-10 років</option>
+                <option value="11-13">11-13 років</option>
+                <option value="14-16">14-16 років</option>
+                <option value="adults">Дорослі</option>
+            </select>
+        </div>
+
+        <!-- Напрямок -->
+        <div class="form-group">
+            <label for="course">Оберіть курс</label>
+            <select id="course" name="course" required>
+                <option value="" disabled selected>Оберіть предмет</option>
+                <option value="english">Англійська мова</option>
+                <option value="preschool">Підготовка до школи</option>
+                <option value="polish">Польська мова</option>
+            </select>
+        </div>
+
+        <!-- Дні тижня -->
+        <div class="form-group">
+            <label>Зручні дні тижня:</label>
+            <div class="checkbox-group">
+                <div class="checkbox-item"><input type="checkbox" name="days" value="Пн"> Понеділок</div>
+                <div class="checkbox-item"><input type="checkbox" name="days" value="Вт"> Вівторок</div>
+                <div class="checkbox-item"><input type="checkbox" name="days" value="Ср"> Середа</div>
+                <div class="checkbox-item"><input type="checkbox" name="days" value="Чт"> Четвер</div>
+                <div class="checkbox-item"><input type="checkbox" name="days" value="Пт"> П'ятниця</div>
+            </div>
+        </div>
+
+        <!-- Години -->
+        <div class="form-group">
+            <label for="time">Бажаний час</label>
+            <select id="time" name="time" required>
+                <option value="" disabled selected>Оберіть проміжок</option>
+                <option value="9-11">09:00 - 11:00</option>
+                <option value="12-15">12:00 - 15:00</option>
+                <option value="15-18">15:00 - 18:00</option>
+            </select>
+        </div>
+
+        <button type="submit">Відправити заявку</button>
+    </form>
+</div>
+
+</body>
+</html>
