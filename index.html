@@ -126,10 +126,9 @@
             border-bottom: 1px solid var(--border);
         }
 
-        /* Форма */
         .form-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 16px;
         }
 
@@ -167,13 +166,13 @@
         .day-chip {
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: 6px;
             background: #f8fafc;
             border: 1px solid var(--border);
-            padding: 6px 10px;
+            padding: 8px 12px;
             border-radius: 6px;
             cursor: pointer;
-            font-size: 0.85rem;
+            font-size: 0.9rem;
             user-select: none;
         }
 
@@ -181,7 +180,6 @@
             cursor: pointer;
         }
 
-        /* Фільтри та статистика */
         .filters-bar {
             display: flex;
             flex-wrap: wrap;
@@ -207,7 +205,6 @@
         .stat-paid { color: var(--success); }
         .stat-unpaid { color: var(--danger); }
 
-        /* Таблиця учнів */
         .table-responsive {
             overflow-x: auto;
         }
@@ -269,10 +266,9 @@
             color: var(--danger);
         }
 
-        /* Графік (розклад) */
         .schedule-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 16px;
         }
 
@@ -382,16 +378,6 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="location">Локація / Філія</label>
-                    <select id="location">
-                        <option value="Варшавський">Варшавський</option>
-                        <option value="Драгоманов">Драгоманов</option>
-                        <option value="Манхеттен">Манхеттен</option>
-                        <option value="Онлайн">Онлайн</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
                     <label for="studyTime">Час навчання *</label>
                     <input type="time" id="studyTime" value="15:00" required>
                 </div>
@@ -403,11 +389,6 @@
                         <option value="false">❌ Не оплачено</option>
                     </select>
                 </div>
-
-                <div class="form-group">
-                    <label for="notes">Примітка / Телефон (необов'язково)</label>
-                    <input type="text" id="notes" placeholder="Напр.: 067-000-00-00, 2 клас">
-                </div>
             </div>
 
             <div class="form-group" style="margin-top: 16px;">
@@ -418,8 +399,6 @@
                     <label class="day-chip"><input type="checkbox" value="Ср"> Середа</label>
                     <label class="day-chip"><input type="checkbox" value="Чт"> Четвер</label>
                     <label class="day-chip"><input type="checkbox" value="Пт"> П'ятниця</label>
-                    <label class="day-chip"><input type="checkbox" value="Сб"> Субота</label>
-                    <label class="day-chip"><input type="checkbox" value="Нд"> Неділя</label>
                 </div>
             </div>
 
@@ -441,13 +420,6 @@
                     <option value="Польська мова">Польська мова</option>
                     <option value="Підготовка до школи">Підготовка до школи</option>
                 </select>
-                <select id="filterLocation" onchange="renderAll()">
-                    <option value="all">Усі локації</option>
-                    <option value="Варшавський">Варшавський</option>
-                    <option value="Драгоманов">Драгоманов</option>
-                    <option value="Манхеттен">Манхеттен</option>
-                    <option value="Онлайн">Онлайн</option>
-                </select>
                 <select id="filterPayment" onchange="renderAll()">
                     <option value="all">Усі оплати</option>
                     <option value="paid">Лише оплачені</option>
@@ -463,10 +435,8 @@
                     <tr>
                         <th>Учень</th>
                         <th>Курс</th>
-                        <th>Локація</th>
                         <th>Дні та час</th>
                         <th>Оплата (натисніть для зміни)</th>
-                        <th>Примітка</th>
                         <th>Дії</th>
                     </tr>
                 </thead>
@@ -487,15 +457,13 @@
 
 <script>
     const STORAGE_KEY = 'chas_na_movu_students_v1';
-    const DAYS_ORDER = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
+    const DAYS_ORDER = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'];
     const DAYS_FULL = {
         'Пн': 'Понеділок',
         'Вт': 'Вівторок',
         'Ср': 'Середа',
         'Чт': 'Четвер',
-        'Пт': "П'ятниця",
-        'Сб': 'Субота',
-        'Нд': 'Неділя'
+        'Пт': "П'ятниця"
     };
 
     let students = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
@@ -509,10 +477,8 @@
 
         const name = document.getElementById('studentName').value.trim();
         const course = document.getElementById('course').value;
-        const location = document.getElementById('location').value;
         const time = document.getElementById('studyTime').value;
         const paid = document.getElementById('paidStatus').value === 'true';
-        const notes = document.getElementById('notes').value.trim();
 
         const selectedDays = Array.from(document.querySelectorAll('#daysCheckboxes input:checked'))
             .map(cb => cb.value);
@@ -526,20 +492,16 @@
             id: Date.now(),
             name,
             course,
-            location,
             days: selectedDays,
             time,
-            paid,
-            notes
+            paid
         };
 
         students.push(newStudent);
         saveToStorage();
         renderAll();
 
-        // Очищення форми
         document.getElementById('studentName').value = '';
-        document.getElementById('notes').value = '';
         document.querySelectorAll('#daysCheckboxes input').forEach(cb => cb.checked = false);
     }
 
@@ -569,18 +531,16 @@
     function getFilteredStudents() {
         const search = document.getElementById('searchInput').value.toLowerCase();
         const courseFilter = document.getElementById('filterCourse').value;
-        const locationFilter = document.getElementById('filterLocation').value;
         const paymentFilter = document.getElementById('filterPayment').value;
 
         return students.filter(s => {
-            const matchName = s.name.toLowerCase().includes(search) || (s.notes && s.notes.toLowerCase().includes(search));
+            const matchName = s.name.toLowerCase().includes(search);
             const matchCourse = courseFilter === 'all' || s.course === courseFilter;
-            const matchLoc = locationFilter === 'all' || s.location === locationFilter;
             const matchPay = paymentFilter === 'all' ||
                 (paymentFilter === 'paid' && s.paid) ||
                 (paymentFilter === 'unpaid' && !s.paid);
 
-            return matchName && matchCourse && matchLoc && matchPay;
+            return matchName && matchCourse && matchPay;
         });
     }
 
@@ -589,11 +549,10 @@
         tbody.innerHTML = '';
 
         if (filteredStudents.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color: var(--muted); padding: 24px;">Учнів не знайдено. Додайте першого учня у формі вище.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--muted); padding: 24px;">Учнів не знайдено. Додайте першого учня у формі вище.</td></tr>`;
             return;
         }
 
-        // Сортування за часом
         const sorted = [...filteredStudents].sort((a, b) => a.time.localeCompare(b.time));
 
         sorted.forEach(s => {
@@ -601,14 +560,12 @@
             tr.innerHTML = `
                 <td><strong>${escapeHtml(s.name)}</strong></td>
                 <td>${getCourseBadge(s.course)}</td>
-                <td>${escapeHtml(s.location)}</td>
                 <td><strong>${s.days.join(', ')}</strong> о <strong>${s.time}</strong></td>
                 <td>
                     <button class="pay-toggle ${s.paid ? 'paid' : 'unpaid'}" onclick="togglePayment(${s.id})">
                         ${s.paid ? '✅ Оплачено' : '❌ Не оплачено'}
                     </button>
                 </td>
-                <td style="color: var(--muted); font-size: 0.85rem;">${escapeHtml(s.notes || '—')}</td>
                 <td>
                     <button class="btn btn-danger" onclick="deleteStudent(${s.id})" title="Видалити">🗑️</button>
                 </td>
@@ -622,7 +579,6 @@
         grid.innerHTML = '';
 
         DAYS_ORDER.forEach(dayCode => {
-            // Знаходимо всіх учнів, які займаються в цей день
             const dayStudents = filteredStudents.filter(s => s.days.includes(dayCode));
 
             const col = document.createElement('div');
@@ -633,14 +589,12 @@
             if (dayStudents.length === 0) {
                 contentHtml += `<div class="empty-msg">Занять немає</div>`;
             } else {
-                // Групуємо учнів за годинами (time)
                 const byTime = {};
                 dayStudents.forEach(s => {
                     if (!byTime[s.time]) byTime[s.time] = [];
                     byTime[s.time].push(s);
                 });
 
-                // Сортуємо години від ранку до вечора
                 const sortedTimes = Object.keys(byTime).sort();
 
                 sortedTimes.forEach(time => {
@@ -652,7 +606,7 @@
                             <div class="slot-student">
                                 <div style="display:flex; align-items:center; gap:6px; overflow:hidden;">
                                     <span class="dot-status ${st.paid ? 'dot-paid' : 'dot-unpaid'}" title="${st.paid ? 'Оплачено' : 'Не оплачено'}"></span>
-                                    <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><strong>${escapeHtml(st.name)}</strong> (${escapeHtml(st.location)})</span>
+                                    <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><strong>${escapeHtml(st.name)}</strong></span>
                                 </div>
                                 ${getCourseBadge(st.course)}
                             </div>
@@ -695,7 +649,6 @@
             .replace(/'/g, "&#039;");
     }
 
-    // Експорт у JSON файл
     function exportData() {
         const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(students, null, 2));
         const downloadAnchor = document.createElement('a');
@@ -707,7 +660,6 @@
         downloadAnchor.remove();
     }
 
-    // Імпорт з JSON файлу
     function importData(event) {
         const file = event.target.files[0];
         if (!file) return;
@@ -732,7 +684,6 @@
         event.target.value = '';
     }
 
-    // Перший рендер при завантаженні сторінки
     renderAll();
 </script>
 
