@@ -3,113 +3,345 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Запис — Час на мову</title>
+    <title>Час на мову — Облік учнів та розклад</title>
     <style>
         :root {
-            --primary-color: #4A90E2;
-            --secondary-color: #f39c12;
-            --text-color: #2c3e50;
-            --bg-color: #f4f7f6;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --success: #16a34a;
+            --success-bg: #dcfce7;
+            --danger: #dc2626;
+            --danger-bg: #fee2e2;
+            --en-color: #dbeafe;
+            --en-text: #1e40af;
+            --pl-color: #fce7f3;
+            --pl-text: #9d174d;
+            --prep-color: #fef3c7;
+            --prep-text: #92400e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            line-height: 1.6;
-            margin: 0;
+            background-color: var(--bg);
+            color: var(--text);
             padding: 20px;
+            line-height: 1.5;
         }
 
         .container {
-            max-width: 600px;
-            background: #fff;
+            max-width: 1200px;
             margin: 0 auto;
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
         }
 
         header {
-            text-align: center;
-            margin-bottom: 30px;
-            border-bottom: 2px solid var(--primary-color);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            gap: 15px;
+            background: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-outline:hover {
+            background: #f8fafc;
+        }
+
+        .btn-danger {
+            background: var(--danger-bg);
+            color: var(--danger);
+            padding: 6px 10px;
+            font-size: 0.8rem;
+        }
+
+        .btn-danger:hover {
+            background: #fecaca;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 16px;
             padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
         }
 
-        h1 {
-            color: var(--primary-color);
-            margin: 0;
-            font-size: 28px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        p.subtitle {
-            font-style: italic;
-            color: #7f8c8d;
+        /* Форма */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
         }
 
         .form-group {
-            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
 
         label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--muted);
         }
 
-        input[type="text"],
-        input[type="tel"],
-        select {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ddd;
+        input, select {
+            padding: 10px 12px;
+            border: 1px solid var(--border);
             border-radius: 8px;
-            box-sizing: border-box;
-            font-size: 16px;
+            font-size: 0.95rem;
+            outline: none;
         }
 
-        .checkbox-group {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            background: #f9f9f9;
-            padding: 15px;
-            border-radius: 8px;
+        input:focus, select:focus {
+            border-color: var(--primary);
         }
 
-        .checkbox-item {
+        .days-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .day-chip {
             display: flex;
             align-items: center;
-        }
-
-        .checkbox-item input {
-            margin-right: 10px;
-        }
-
-        button {
-            width: 100%;
-            background-color: var(--primary-color);
-            color: white;
-            padding: 15px;
-            border: none;
-            border-radius: 8px;
-            font-size: 18px;
-            font-weight: bold;
+            gap: 4px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 6px 10px;
+            border-radius: 6px;
             cursor: pointer;
-            transition: background 0.3s ease;
+            font-size: 0.85rem;
+            user-select: none;
         }
 
-        button:hover {
-            background-color: #357ABD;
+        .day-chip input {
+            cursor: pointer;
         }
 
-        @media (max-width: 480px) {
-            .checkbox-group {
-                grid-template-columns: 1fr;
-            }
+        /* Фільтри та статистика */
+        .filters-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .filter-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .stat-paid { color: var(--success); }
+        .stat-unpaid { color: var(--danger); }
+
+        /* Таблиця учнів */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.92rem;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: #f8fafc;
+            color: var(--muted);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .badge-en { background: var(--en-color); color: var(--en-text); }
+        .badge-pl { background: var(--pl-color); color: var(--pl-text); }
+        .badge-prep { background: var(--prep-color); color: var(--prep-text); }
+
+        .pay-toggle {
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+        .pay-toggle.paid {
+            background: var(--success-bg);
+            color: var(--success);
+        }
+
+        .pay-toggle.unpaid {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        /* Графік (розклад) */
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .day-column {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .day-title {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--primary);
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .time-slot {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+        }
+
+        .time-header {
+            font-weight: 700;
+            font-size: 0.95rem;
+            margin-bottom: 6px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .slot-student {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            padding: 5px 0;
+            border-top: 1px dashed var(--border);
+            gap: 6px;
+        }
+
+        .slot-student:first-of-type {
+            border-top: none;
+        }
+
+        .dot-status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .dot-paid { background: var(--success); }
+        .dot-unpaid { background: var(--danger); }
+
+        .empty-msg {
+            color: var(--muted);
+            font-size: 0.85rem;
+            font-style: italic;
         }
     </style>
 </head>
@@ -117,73 +349,392 @@
 
 <div class="container">
     <header>
-        <h1>ЧАС НА МОВУ</h1>
-        <p class="subtitle">Приватна школа іноземних мов</p>
+        <div>
+            <h1>Час на мову — Облік учнів та графік</h1>
+            <span style="font-size: 0.85rem; color: var(--muted);">Локальне збереження даних у браузері</span>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-outline" onclick="exportData()">⬇️ Зберегти резервну копію</button>
+            <label class="btn btn-outline" style="margin:0; cursor:pointer;">
+                ⬆️ Завантажити копію
+                <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+            </label>
+        </div>
     </header>
 
-    <form action="#" method="POST">
-        <!-- Контактні дані -->
-        <div class="form-group">
-            <label for="fullname">Прізвище та Ім'я</label>
-            <input type="text" id="fullname" name="fullname" placeholder="Введіть ваше ПІБ" required>
-        </div>
+    <!-- Форма додавання учня -->
+    <div class="card">
+        <h2>➕ Додати учня</h2>
+        <form id="studentForm" onsubmit="addStudent(event)">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="studentName">Ім'я та прізвище учня *</label>
+                    <input type="text" id="studentName" placeholder="Напр.: Олена Ковальчук" required>
+                </div>
 
-        <div class="form-group">
-            <label for="phone">Номер телефону</label>
-            <input type="tel" id="phone" name="phone" placeholder="+380" required>
-        </div>
+                <div class="form-group">
+                    <label for="course">Курс *</label>
+                    <select id="course" required>
+                        <option value="Англійська мова">Англійська мова</option>
+                        <option value="Польська мова">Польська мова</option>
+                        <option value="Підготовка до школи">Підготовка до школи</option>
+                    </select>
+                </div>
 
-        <!-- Вікова група -->
-        <div class="form-group">
-            <label for="age-group">Вікова група (для кого навчання?)</label>
-            <select id="age-group" name="age-group" required>
-                <option value="" disabled selected>Оберіть вік</option>
-                <option value="3-5">3-5 років</option>
-                <option value="6-8">6-8 років</option>
-                <option value="9-10">9-10 років</option>
-                <option value="11-13">11-13 років</option>
-                <option value="14-16">14-16 років</option>
-                <option value="adults">Дорослі</option>
-            </select>
-        </div>
+                <div class="form-group">
+                    <label for="location">Локація / Філія</label>
+                    <select id="location">
+                        <option value="Варшавський">Варшавський</option>
+                        <option value="Драгоманов">Драгоманов</option>
+                        <option value="Манхеттен">Манхеттен</option>
+                        <option value="Онлайн">Онлайн</option>
+                    </select>
+                </div>
 
-        <!-- Напрямок -->
-        <div class="form-group">
-            <label for="course">Оберіть курс</label>
-            <select id="course" name="course" required>
-                <option value="" disabled selected>Оберіть предмет</option>
-                <option value="english">Англійська мова</option>
-                <option value="preschool">Підготовка до школи</option>
-                <option value="polish">Польська мова</option>
-            </select>
-        </div>
+                <div class="form-group">
+                    <label for="studyTime">Час навчання *</label>
+                    <input type="time" id="studyTime" value="15:00" required>
+                </div>
 
-        <!-- Дні тижня -->
-        <div class="form-group">
-            <label>Зручні дні тижня:</label>
-            <div class="checkbox-group">
-                <div class="checkbox-item"><input type="checkbox" name="days" value="Пн"> Понеділок</div>
-                <div class="checkbox-item"><input type="checkbox" name="days" value="Вт"> Вівторок</div>
-                <div class="checkbox-item"><input type="checkbox" name="days" value="Ср"> Середа</div>
-                <div class="checkbox-item"><input type="checkbox" name="days" value="Чт"> Четвер</div>
-                <div class="checkbox-item"><input type="checkbox" name="days" value="Пт"> П'ятниця</div>
+                <div class="form-group">
+                    <label for="paidStatus">Статус оплати</label>
+                    <select id="paidStatus">
+                        <option value="true">✅ Оплачено</option>
+                        <option value="false">❌ Не оплачено</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">Примітка / Телефон (необов'язково)</label>
+                    <input type="text" id="notes" placeholder="Напр.: 067-000-00-00, 2 клас">
+                </div>
             </div>
+
+            <div class="form-group" style="margin-top: 16px;">
+                <label>Дні навчання (оберіть один або декілька) *</label>
+                <div class="days-selector" id="daysCheckboxes">
+                    <label class="day-chip"><input type="checkbox" value="Пн"> Понеділок</label>
+                    <label class="day-chip"><input type="checkbox" value="Вт"> Вівторок</label>
+                    <label class="day-chip"><input type="checkbox" value="Ср"> Середа</label>
+                    <label class="day-chip"><input type="checkbox" value="Чт"> Четвер</label>
+                    <label class="day-chip"><input type="checkbox" value="Пт"> П'ятниця</label>
+                    <label class="day-chip"><input type="checkbox" value="Сб"> Субота</label>
+                    <label class="day-chip"><input type="checkbox" value="Нд"> Неділя</label>
+                </div>
+            </div>
+
+            <div style="margin-top: 18px;">
+                <button type="submit" class="btn btn-primary">Зберегти учня</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Список учнів -->
+    <div class="card">
+        <h2>📋 Список учнів</h2>
+        <div class="filters-bar">
+            <div class="filter-controls">
+                <input type="text" id="searchInput" placeholder="🔍 Пошук за ім'ям..." oninput="renderAll()">
+                <select id="filterCourse" onchange="renderAll()">
+                    <option value="all">Усі курси</option>
+                    <option value="Англійська мова">Англійська мова</option>
+                    <option value="Польська мова">Польська мова</option>
+                    <option value="Підготовка до школи">Підготовка до школи</option>
+                </select>
+                <select id="filterLocation" onchange="renderAll()">
+                    <option value="all">Усі локації</option>
+                    <option value="Варшавський">Варшавський</option>
+                    <option value="Драгоманов">Драгоманов</option>
+                    <option value="Манхеттен">Манхеттен</option>
+                    <option value="Онлайн">Онлайн</option>
+                </select>
+                <select id="filterPayment" onchange="renderAll()">
+                    <option value="all">Усі оплати</option>
+                    <option value="paid">Лише оплачені</option>
+                    <option value="unpaid">Боржники (не оплачено)</option>
+                </select>
+            </div>
+            <div class="stats" id="statsDisplay"></div>
         </div>
 
-        <!-- Години -->
-        <div class="form-group">
-            <label for="time">Бажаний час</label>
-            <select id="time" name="time" required>
-                <option value="" disabled selected>Оберіть проміжок</option>
-                <option value="9-11">09:00 - 11:00</option>
-                <option value="12-15">12:00 - 15:00</option>
-                <option value="15-18">15:00 - 18:00</option>
-            </select>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Учень</th>
+                        <th>Курс</th>
+                        <th>Локація</th>
+                        <th>Дні та час</th>
+                        <th>Оплата (натисніть для зміни)</th>
+                        <th>Примітка</th>
+                        <th>Дії</th>
+                    </tr>
+                </thead>
+                <tbody id="studentsTableBody"></tbody>
+            </table>
         </div>
+    </div>
 
-        <button type="submit">Відправити заявку</button>
-    </form>
+    <!-- Автоматичний графік за годинами -->
+    <div class="card">
+        <h2>🕒 Графік занять (по днях та годинах)</h2>
+        <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 16px;">
+            Формується автоматично на основі списку учнів вище. Зелена крапка — оплачено, червона — не оплачено.
+        </p>
+        <div class="schedule-grid" id="scheduleGrid"></div>
+    </div>
 </div>
+
+<script>
+    const STORAGE_KEY = 'chas_na_movu_students_v1';
+    const DAYS_ORDER = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
+    const DAYS_FULL = {
+        'Пн': 'Понеділок',
+        'Вт': 'Вівторок',
+        'Ср': 'Середа',
+        'Чт': 'Четвер',
+        'Пт': "П'ятниця",
+        'Сб': 'Субота',
+        'Нд': 'Неділя'
+    };
+
+    let students = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+    function saveToStorage() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+    }
+
+    function addStudent(event) {
+        event.preventDefault();
+
+        const name = document.getElementById('studentName').value.trim();
+        const course = document.getElementById('course').value;
+        const location = document.getElementById('location').value;
+        const time = document.getElementById('studyTime').value;
+        const paid = document.getElementById('paidStatus').value === 'true';
+        const notes = document.getElementById('notes').value.trim();
+
+        const selectedDays = Array.from(document.querySelectorAll('#daysCheckboxes input:checked'))
+            .map(cb => cb.value);
+
+        if (selectedDays.length === 0) {
+            alert('Будь ласка, оберіть хоча б один день навчання!');
+            return;
+        }
+
+        const newStudent = {
+            id: Date.now(),
+            name,
+            course,
+            location,
+            days: selectedDays,
+            time,
+            paid,
+            notes
+        };
+
+        students.push(newStudent);
+        saveToStorage();
+        renderAll();
+
+        // Очищення форми
+        document.getElementById('studentName').value = '';
+        document.getElementById('notes').value = '';
+        document.querySelectorAll('#daysCheckboxes input').forEach(cb => cb.checked = false);
+    }
+
+    function togglePayment(id) {
+        const student = students.find(s => s.id === id);
+        if (student) {
+            student.paid = !student.paid;
+            saveToStorage();
+            renderAll();
+        }
+    }
+
+    function deleteStudent(id) {
+        if (confirm('Видалити цього учня зі списку та розкладу?')) {
+            students = students.filter(s => s.id !== id);
+            saveToStorage();
+            renderAll();
+        }
+    }
+
+    function getCourseBadge(course) {
+        if (course === 'Англійська мова') return `<span class="badge badge-en">Англійська</span>`;
+        if (course === 'Польська мова') return `<span class="badge badge-pl">Польська</span>`;
+        return `<span class="badge badge-prep">Підготовка до школи</span>`;
+    }
+
+    function getFilteredStudents() {
+        const search = document.getElementById('searchInput').value.toLowerCase();
+        const courseFilter = document.getElementById('filterCourse').value;
+        const locationFilter = document.getElementById('filterLocation').value;
+        const paymentFilter = document.getElementById('filterPayment').value;
+
+        return students.filter(s => {
+            const matchName = s.name.toLowerCase().includes(search) || (s.notes && s.notes.toLowerCase().includes(search));
+            const matchCourse = courseFilter === 'all' || s.course === courseFilter;
+            const matchLoc = locationFilter === 'all' || s.location === locationFilter;
+            const matchPay = paymentFilter === 'all' ||
+                (paymentFilter === 'paid' && s.paid) ||
+                (paymentFilter === 'unpaid' && !s.paid);
+
+            return matchName && matchCourse && matchLoc && matchPay;
+        });
+    }
+
+    function renderTable(filteredStudents) {
+        const tbody = document.getElementById('studentsTableBody');
+        tbody.innerHTML = '';
+
+        if (filteredStudents.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color: var(--muted); padding: 24px;">Учнів не знайдено. Додайте першого учня у формі вище.</td></tr>`;
+            return;
+        }
+
+        // Сортування за часом
+        const sorted = [...filteredStudents].sort((a, b) => a.time.localeCompare(b.time));
+
+        sorted.forEach(s => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${escapeHtml(s.name)}</strong></td>
+                <td>${getCourseBadge(s.course)}</td>
+                <td>${escapeHtml(s.location)}</td>
+                <td><strong>${s.days.join(', ')}</strong> о <strong>${s.time}</strong></td>
+                <td>
+                    <button class="pay-toggle ${s.paid ? 'paid' : 'unpaid'}" onclick="togglePayment(${s.id})">
+                        ${s.paid ? '✅ Оплачено' : '❌ Не оплачено'}
+                    </button>
+                </td>
+                <td style="color: var(--muted); font-size: 0.85rem;">${escapeHtml(s.notes || '—')}</td>
+                <td>
+                    <button class="btn btn-danger" onclick="deleteStudent(${s.id})" title="Видалити">🗑️</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function renderSchedule(filteredStudents) {
+        const grid = document.getElementById('scheduleGrid');
+        grid.innerHTML = '';
+
+        DAYS_ORDER.forEach(dayCode => {
+            // Знаходимо всіх учнів, які займаються в цей день
+            const dayStudents = filteredStudents.filter(s => s.days.includes(dayCode));
+
+            const col = document.createElement('div');
+            col.className = 'day-column';
+
+            let contentHtml = `<div class="day-title"><span>${DAYS_FULL[dayCode]}</span><span>${dayStudents.length} учн.</span></div>`;
+
+            if (dayStudents.length === 0) {
+                contentHtml += `<div class="empty-msg">Занять немає</div>`;
+            } else {
+                // Групуємо учнів за годинами (time)
+                const byTime = {};
+                dayStudents.forEach(s => {
+                    if (!byTime[s.time]) byTime[s.time] = [];
+                    byTime[s.time].push(s);
+                });
+
+                // Сортуємо години від ранку до вечора
+                const sortedTimes = Object.keys(byTime).sort();
+
+                sortedTimes.forEach(time => {
+                    contentHtml += `<div class="time-slot">
+                        <div class="time-header">⏰ ${time}</div>`;
+
+                    byTime[time].forEach(st => {
+                        contentHtml += `
+                            <div class="slot-student">
+                                <div style="display:flex; align-items:center; gap:6px; overflow:hidden;">
+                                    <span class="dot-status ${st.paid ? 'dot-paid' : 'dot-unpaid'}" title="${st.paid ? 'Оплачено' : 'Не оплачено'}"></span>
+                                    <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><strong>${escapeHtml(st.name)}</strong> (${escapeHtml(st.location)})</span>
+                                </div>
+                                ${getCourseBadge(st.course)}
+                            </div>
+                        `;
+                    });
+
+                    contentHtml += `</div>`;
+                });
+            }
+
+            col.innerHTML = contentHtml;
+            grid.appendChild(col);
+        });
+    }
+
+    function renderStats(filteredStudents) {
+        const paidCount = filteredStudents.filter(s => s.paid).length;
+        const unpaidCount = filteredStudents.length - paidCount;
+        document.getElementById('statsDisplay').innerHTML = `
+            <span>Всього: ${filteredStudents.length}</span>
+            <span class="stat-paid">Оплачено: ${paidCount}</span>
+            <span class="stat-unpaid">Борг: ${unpaidCount}</span>
+        `;
+    }
+
+    function renderAll() {
+        const filtered = getFilteredStudents();
+        renderTable(filtered);
+        renderSchedule(filtered);
+        renderStats(filtered);
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        return text
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    // Експорт у JSON файл
+    function exportData() {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(students, null, 2));
+        const downloadAnchor = document.createElement('a');
+        const date = new Date().toISOString().slice(0, 10);
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", `uchni_chas_na_movu_${date}.json`);
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+    }
+
+    // Імпорт з JSON файлу
+    function importData(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const imported = JSON.parse(e.target.result);
+                if (Array.isArray(imported)) {
+                    students = imported;
+                    saveToStorage();
+                    renderAll();
+                    alert('Базу учнів успішно завантажено!');
+                } else {
+                    alert('Невірний формат файлу.');
+                }
+            } catch (err) {
+                alert('Помилка читання файлу.');
+            }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+    }
+
+    // Перший рендер при завантаженні сторінки
+    renderAll();
+</script>
 
 </body>
 </html>
