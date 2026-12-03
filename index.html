@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Час на мову — Облік учнів та розклад</title>
+    <!-- Бібліотека для експорту в Excel (.xlsx) -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <!-- Бібліотека для кругової діаграми -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
             --primary: #2563eb;
@@ -88,6 +92,15 @@
 
         .btn-primary:hover {
             background: var(--primary-hover);
+        }
+
+        .btn-excel {
+            background: #15803d;
+            color: white;
+        }
+
+        .btn-excel:hover {
+            background: #166534;
         }
 
         .btn-outline {
@@ -180,6 +193,41 @@
             cursor: pointer;
         }
 
+        /* Блок діаграми */
+        .chart-section {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 32px;
+            padding: 10px 0;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            width: 260px;
+            height: 260px;
+        }
+
+        .chart-summary {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 240px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            font-size: 0.95rem;
+        }
+
+        /* Фільтри та статистика */
         .filters-bar {
             display: flex;
             flex-wrap: wrap;
@@ -350,7 +398,8 @@
             <span style="font-size: 0.85rem; color: var(--muted);">Локальне збереження даних у браузері</span>
         </div>
         <div class="header-actions">
-            <button class="btn btn-outline" onclick="exportData()">⬇️ Зберегти резервну копію</button>
+            <button class="btn btn-excel" onclick="exportToExcel()">📊 Завантажити в Excel</button>
+            <button class="btn btn-outline" onclick="exportData()">⬇️ Резервна копія (.json)</button>
             <label class="btn btn-outline" style="margin:0; cursor:pointer;">
                 ⬆️ Завантажити копію
                 <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
@@ -406,6 +455,17 @@
                 <button type="submit" class="btn btn-primary">Зберегти учня</button>
             </div>
         </form>
+    </div>
+
+    <!-- Кругова діаграма за курсами -->
+    <div class="card">
+        <h2>📊 Розподіл учнів за курсами</h2>
+        <div class="chart-section">
+            <div class="chart-wrapper">
+                <canvas id="coursesChart"></canvas>
+            </div>
+            <div class="chart-summary" id="chartSummary"></div>
+        </div>
     </div>
 
     <!-- Список учнів -->
@@ -467,6 +527,7 @@
     };
 
     let students = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    let coursesChartInstance = null;
 
     function saveToStorage() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
@@ -541,6 +602,75 @@
                 (paymentFilter === 'unpaid' && !s.paid);
 
             return matchName && matchCourse && matchPay;
+        });
+    }
+
+    function renderChart() {
+        const enCount = students.filter(s => s.course === 'Англійська мова').length;
+        const plCount = students.filter(s => s.course === 'Польська мова').length;
+        const prepCount = students.filter(s => s.course === 'Підготовка до школи').length;
+        const total = students.length;
+
+        const pct = (val) => total > 0 ? Math.round((val / total) * 100) : 0;
+
+        document.getElementById('chartSummary').innerHTML = `
+            <div class="summary-item">
+                <span><span class="badge badge-en">Англійська мова</span></span>
+                <strong>${enCount} учн. (${pct(enCount)}%)</strong>
+            </div>
+            <div class="summary-item">
+                <span><span class="badge badge-pl">Польська мова</span></span>
+                <strong>${plCount} учн. (${pct(plCount)}%)</strong>
+            </div>
+            <div class="summary-item">
+                <span><span class="badge badge-prep">Підготовка до школи</span></span>
+                <strong>${prepCount} учн. (${pct(prepCount)}%)</strong>
+            </div>
+            <div class="summary-item" style="background: #eef2ff; border-color: #c7d2fe;">
+                <strong>Загальна кількість учнів:</strong>
+                <strong style="color: var(--primary); font-size: 1.05rem;">${total}</strong>
+            </div>
+        `;
+
+        const ctx = document.getElementById('coursesChart').getContext('2d');
+        const chartData = total > 0 ? [enCount, plCount, prepCount] : [1, 1, 1];
+        const chartColors = total > 0
+            ? ['#3b82f6', '#ec4899', '#f59e0b']
+            : ['#e2e8f0', '#cbd5e1', '#94a3b8'];
+
+        if (coursesChartInstance) {
+            coursesChartInstance.destroy();
+        }
+
+        coursesChartInstance = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: ['Англійська мова', 'Польська мова', 'Підготовка до школи'],
+                datasets: [{
+                    data: chartData,
+                    backgroundColor: chartColors,
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        enabled: total > 0,
+                        callbacks: {
+                            label: function(context) {
+                                const val = context.raw;
+                                return ` ${context.label}: ${val} учн. (${pct(val)}%)`;
+                            }
+                        }
+                    }
+                }
+            }
         });
     }
 
@@ -634,6 +764,7 @@
 
     function renderAll() {
         const filtered = getFilteredStudents();
+        renderChart();
         renderTable(filtered);
         renderSchedule(filtered);
         renderStats(filtered);
@@ -647,6 +778,41 @@
             .replace(/>/g, "&gt;")
             .replace(/"/g, "&quot;")
             .replace(/'/g, "&#039;");
+    }
+
+    // Експорт в Excel (.xlsx)
+    function exportToExcel() {
+        if (students.length === 0) {
+            alert('Список учнів порожній — нічого експортувати.');
+            return;
+        }
+
+        const sorted = [...students].sort((a, b) => a.time.localeCompare(b.time));
+
+        const rows = sorted.map((s, index) => ({
+            '№': index + 1,
+            'Учень': s.name,
+            'Курс': s.course,
+            'Дні навчання': s.days.join(', '),
+            'Час': s.time,
+            'Оплата': s.paid ? 'Оплачено' : 'Не оплачено'
+        }));
+
+        const worksheet = XLSX.utils.json_to_sheet(rows);
+        worksheet['!cols'] = [
+            { wch: 5 },
+            { wch: 28 },
+            { wch: 24 },
+            { wch: 18 },
+            { wch: 10 },
+            { wch: 15 }
+        ];
+
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'Учні');
+
+        const date = new Date().toISOString().slice(0, 10);
+        XLSX.writeFile(workbook, `Учні_Час_на_мову_${date}.xlsx`);
     }
 
     function exportData() {
