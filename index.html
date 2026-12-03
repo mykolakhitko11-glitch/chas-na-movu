@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Час на мову — Облік учнів та розклад</title>
+    <title>Час на мову — Облік учнів, фінанси та розклад</title>
     <!-- Бібліотека для експорту в Excel (.xlsx) -->
     <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
     <!-- Бібліотека для кругової діаграми -->
@@ -141,7 +141,7 @@
 
         .form-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 16px;
         }
 
@@ -191,40 +191,6 @@
 
         .day-chip input {
             cursor: pointer;
-        }
-
-        /* Блок діаграми */
-        .chart-section {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: center;
-            gap: 32px;
-            padding: 10px 0;
-        }
-
-        .chart-wrapper {
-            position: relative;
-            width: 260px;
-            height: 260px;
-        }
-
-        .chart-summary {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            min-width: 240px;
-        }
-
-        .summary-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 14px;
-            border-radius: 8px;
-            background: #f8fafc;
-            border: 1px solid var(--border);
-            font-size: 0.95rem;
         }
 
         /* Фільтри та статистика */
@@ -292,6 +258,12 @@
         .badge-en { background: var(--en-color); color: var(--en-text); }
         .badge-pl { background: var(--pl-color); color: var(--pl-text); }
         .badge-prep { background: var(--prep-color); color: var(--prep-text); }
+
+        .price-tag {
+            font-weight: 700;
+            color: var(--text);
+            white-space: nowrap;
+        }
 
         .pay-toggle {
             padding: 6px 12px;
@@ -387,6 +359,114 @@
             font-size: 0.85rem;
             font-style: italic;
         }
+
+        /* Блок фінансів */
+        .finance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .finance-box {
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+        }
+
+        .finance-box.paid-box {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+
+        .finance-box.debt-box {
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+
+        .finance-box.total-box {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+        }
+
+        .finance-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .finance-value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .paid-box .finance-value { color: var(--success); }
+        .debt-box .finance-value { color: var(--danger); }
+        .total-box .finance-value { color: var(--primary); }
+
+        .finance-sub {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .course-revenue-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border);
+        }
+
+        .course-rev-pill {
+            flex: 1;
+            min-width: 220px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        /* Блок діаграми */
+        .chart-section {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 32px;
+            padding: 10px 0;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            width: 260px;
+            height: 260px;
+        }
+
+        .chart-summary {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 240px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            font-size: 0.95rem;
+        }
     </style>
 </head>
 <body>
@@ -394,7 +474,7 @@
 <div class="container">
     <header>
         <div>
-            <h1>Час на мову — Облік учнів та графік</h1>
+            <h1>Час на мову — Облік учнів, фінанси та графік</h1>
             <span style="font-size: 0.85rem; color: var(--muted);">Локальне збереження даних у браузері</span>
         </div>
         <div class="header-actions">
@@ -419,11 +499,16 @@
 
                 <div class="form-group">
                     <label for="course">Курс *</label>
-                    <select id="course" required>
+                    <select id="course" onchange="updateDefaultPrice()" required>
                         <option value="Англійська мова">Англійська мова</option>
                         <option value="Польська мова">Польська мова</option>
                         <option value="Підготовка до школи">Підготовка до школи</option>
                     </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="coursePrice">Вартість (грн/міс) *</label>
+                    <input type="number" id="coursePrice" value="1600" min="0" step="50" required>
                 </div>
 
                 <div class="form-group">
@@ -448,6 +533,7 @@
                     <label class="day-chip"><input type="checkbox" value="Ср"> Середа</label>
                     <label class="day-chip"><input type="checkbox" value="Чт"> Четвер</label>
                     <label class="day-chip"><input type="checkbox" value="Пт"> П'ятниця</label>
+                    <label class="day-chip"><input type="checkbox" value="Сб"> Субота</label>
                 </div>
             </div>
 
@@ -455,17 +541,6 @@
                 <button type="submit" class="btn btn-primary">Зберегти учня</button>
             </div>
         </form>
-    </div>
-
-    <!-- Кругова діаграма за курсами -->
-    <div class="card">
-        <h2>📊 Розподіл учнів за курсами</h2>
-        <div class="chart-section">
-            <div class="chart-wrapper">
-                <canvas id="coursesChart"></canvas>
-            </div>
-            <div class="chart-summary" id="chartSummary"></div>
-        </div>
     </div>
 
     <!-- Список учнів -->
@@ -495,6 +570,7 @@
                     <tr>
                         <th>Учень</th>
                         <th>Курс</th>
+                        <th>Вартість</th>
                         <th>Дні та час</th>
                         <th>Оплата (натисніть для зміни)</th>
                         <th>Дії</th>
@@ -513,21 +589,59 @@
         </p>
         <div class="schedule-grid" id="scheduleGrid"></div>
     </div>
+
+    <!-- Фінансовий підсумок за місяць -->
+    <div class="card">
+        <h2>💰 Фінансовий підсумок за місяць</h2>
+        <div class="finance-grid" id="financeSummaryCards"></div>
+        <div class="course-revenue-row" id="courseRevenueBreakdown"></div>
+    </div>
+
+    <!-- Кругова діаграма за курсами (внизу) -->
+    <div class="card">
+        <h2>📊 Розподіл учнів за курсами</h2>
+        <div class="chart-section">
+            <div class="chart-wrapper">
+                <canvas id="coursesChart"></canvas>
+            </div>
+            <div class="chart-summary" id="chartSummary"></div>
+        </div>
+    </div>
 </div>
 
 <script>
     const STORAGE_KEY = 'chas_na_movu_students_v1';
-    const DAYS_ORDER = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'];
+    const DAYS_ORDER = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
     const DAYS_FULL = {
         'Пн': 'Понеділок',
         'Вт': 'Вівторок',
         'Ср': 'Середа',
         'Чт': 'Четвер',
-        'Пт': "П'ятниця"
+        'Пт': "П'ятниця",
+        'Сб': 'Субота'
+    };
+
+    const COURSE_PRICES = {
+        'Англійська мова': 1600,
+        'Польська мова': 1500,
+        'Підготовка до школи': 1400
     };
 
     let students = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
     let coursesChartInstance = null;
+
+    function getStudentPrice(student) {
+        if (typeof student.price === 'number' && !isNaN(student.price)) {
+            return student.price;
+        }
+        return COURSE_PRICES[student.course] || 0;
+    }
+
+    function updateDefaultPrice() {
+        const selectedCourse = document.getElementById('course').value;
+        const priceInput = document.getElementById('coursePrice');
+        priceInput.value = COURSE_PRICES[selectedCourse] || 1500;
+    }
 
     function saveToStorage() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
@@ -538,6 +652,7 @@
 
         const name = document.getElementById('studentName').value.trim();
         const course = document.getElementById('course').value;
+        const price = Number(document.getElementById('coursePrice').value) || 0;
         const time = document.getElementById('studyTime').value;
         const paid = document.getElementById('paidStatus').value === 'true';
 
@@ -553,6 +668,7 @@
             id: Date.now(),
             name,
             course,
+            price,
             days: selectedDays,
             time,
             paid
@@ -564,6 +680,7 @@
 
         document.getElementById('studentName').value = '';
         document.querySelectorAll('#daysCheckboxes input').forEach(cb => cb.checked = false);
+        updateDefaultPrice();
     }
 
     function togglePayment(id) {
@@ -581,6 +698,10 @@
             saveToStorage();
             renderAll();
         }
+    }
+
+    function formatMoney(amount) {
+        return amount.toLocaleString('uk-UA') + ' грн';
     }
 
     function getCourseBadge(course) {
@@ -603,6 +724,74 @@
 
             return matchName && matchCourse && matchPay;
         });
+    }
+
+    function renderFinance() {
+        let totalExpected = 0;
+        let totalPaid = 0;
+        let totalDebt = 0;
+
+        let paidStudentsCount = 0;
+        let debtStudentsCount = 0;
+
+        const courseTotals = {
+            'Англійська мова': { paid: 0, total: 0 },
+            'Польська мова': { paid: 0, total: 0 },
+            'Підготовка до школи': { paid: 0, total: 0 }
+        };
+
+        students.forEach(s => {
+            const price = getStudentPrice(s);
+            totalExpected += price;
+
+            if (courseTotals[s.course]) {
+                courseTotals[s.course].total += price;
+            }
+
+            if (s.paid) {
+                totalPaid += price;
+                paidStudentsCount++;
+                if (courseTotals[s.course]) {
+                    courseTotals[s.course].paid += price;
+                }
+            } else {
+                totalDebt += price;
+                debtStudentsCount++;
+            }
+        });
+
+        document.getElementById('financeSummaryCards').innerHTML = `
+            <div class="finance-box paid-box">
+                <div class="finance-label">✅ Зароблено (вже оплачено)</div>
+                <div class="finance-value">${formatMoney(totalPaid)}</div>
+                <div class="finance-sub">Оплатили: ${paidStudentsCount} з ${students.length} учн.</div>
+            </div>
+            <div class="finance-box debt-box">
+                <div class="finance-label">⏳ Очікується (не оплачено)</div>
+                <div class="finance-value">${formatMoney(totalDebt)}</div>
+                <div class="finance-sub">Боржників: ${debtStudentsCount} учн.</div>
+            </div>
+            <div class="finance-box total-box">
+                <div class="finance-label">💼 Загальний план за місяць</div>
+                <div class="finance-value">${formatMoney(totalExpected)}</div>
+                <div class="finance-sub">Усі активні учні (${students.length})</div>
+            </div>
+        `;
+
+        document.getElementById('courseRevenueBreakdown').innerHTML = `
+            <div class="course-rev-pill">
+                <span><span class="badge badge-en">Англійська</span></span>
+                <span><strong>${formatMoney(courseTotals['Англійська мова'].paid)}</strong> <span style="color:var(--muted); font-size:0.82rem;">/ ${formatMoney(courseTotals['Англійська мова'].total)}</span></span>
+            </div>
+            <div class="course-rev-pill">
+                <span><span class="badge badge-pl">Польська</span></span>
+                <span><strong>${formatMoney(courseTotals['Польська мова'].paid)}</strong> <span style="color:var(--muted); font-size:0.82rem;">/ ${formatMoney(courseTotals['Польська мова'].total)}</span></span>
+            </div>
+            <div class="course-rev-pill">
+                <span><span class="badge badge-prep">Підготовка до школи</span></span>
+                <span><strong>${formatMoney(courseTotals['Підготовка до школи'].paid)}</strong> <span style="color:var(--muted); font-size:0.82rem;">/ ${formatMoney(courseTotals['Підготовка до школи'].total)}</span></span>
+            </div>
+        `;
     }
 
     function renderChart() {
@@ -679,17 +868,19 @@
         tbody.innerHTML = '';
 
         if (filteredStudents.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--muted); padding: 24px;">Учнів не знайдено. Додайте першого учня у формі вище.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color: var(--muted); padding: 24px;">Учнів не знайдено. Додайте першого учня у формі вище.</td></tr>`;
             return;
         }
 
         const sorted = [...filteredStudents].sort((a, b) => a.time.localeCompare(b.time));
 
         sorted.forEach(s => {
+            const price = getStudentPrice(s);
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td><strong>${escapeHtml(s.name)}</strong></td>
                 <td>${getCourseBadge(s.course)}</td>
+                <td><span class="price-tag">${formatMoney(price)}</span></td>
                 <td><strong>${s.days.join(', ')}</strong> о <strong>${s.time}</strong></td>
                 <td>
                     <button class="pay-toggle ${s.paid ? 'paid' : 'unpaid'}" onclick="togglePayment(${s.id})">
@@ -764,10 +955,11 @@
 
     function renderAll() {
         const filtered = getFilteredStudents();
-        renderChart();
         renderTable(filtered);
         renderSchedule(filtered);
         renderStats(filtered);
+        renderFinance();
+        renderChart();
     }
 
     function escapeHtml(text) {
@@ -793,6 +985,7 @@
             '№': index + 1,
             'Учень': s.name,
             'Курс': s.course,
+            'Вартість (грн)': getStudentPrice(s),
             'Дні навчання': s.days.join(', '),
             'Час': s.time,
             'Оплата': s.paid ? 'Оплачено' : 'Не оплачено'
@@ -803,6 +996,7 @@
             { wch: 5 },
             { wch: 28 },
             { wch: 24 },
+            { wch: 16 },
             { wch: 18 },
             { wch: 10 },
             { wch: 15 }
