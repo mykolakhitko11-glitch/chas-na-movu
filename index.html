@@ -70,7 +70,7 @@
             gap: 6px;
             font-size: 0.85rem;
             font-weight: 600;
-            margin-top: 4px;
+            margin-top: 6px;
             padding: 4px 10px;
             border-radius: 20px;
             background: #f8fafc;
@@ -87,7 +87,7 @@
             color: var(--danger);
         }
 
-        .header-actions {
+        .bottom-actions {
             display: flex;
             gap: 10px;
             flex-wrap: wrap;
@@ -103,6 +103,7 @@
             transition: 0.2s;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 6px;
         }
 
@@ -132,6 +133,17 @@
 
         .btn-outline:hover {
             background: #f8fafc;
+        }
+
+        .btn-edit {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 6px 10px;
+            font-size: 0.8rem;
+        }
+
+        .btn-edit:hover {
+            background: #bae6fd;
         }
 
         .btn-danger {
@@ -266,6 +278,12 @@
             background: #f8fafc;
         }
 
+        .actions-cell {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
         .badge {
             display: inline-block;
             padding: 4px 10px;
@@ -308,7 +326,7 @@
 
         .schedule-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
             gap: 16px;
         }
 
@@ -354,7 +372,7 @@
             justify-content: space-between;
             align-items: center;
             font-size: 0.85rem;
-            padding: 5px 0;
+            padding: 6px 0;
             border-top: 1px dashed var(--border);
             gap: 6px;
         }
@@ -363,12 +381,56 @@
             border-top: none;
         }
 
+        .slot-student-info {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow: hidden;
+            flex: 1;
+        }
+
+        .slot-student-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .mini-icon-btn {
+            border: none;
+            border-radius: 6px;
+            padding: 4px 6px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            line-height: 1;
+            transition: 0.15s;
+        }
+
+        .mini-icon-btn.edit {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .mini-icon-btn.edit:hover {
+            background: #bae6fd;
+        }
+
+        .mini-icon-btn.del {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        .mini-icon-btn.del:hover {
+            background: #fecaca;
+        }
+
         .dot-status {
             width: 8px;
             height: 8px;
             border-radius: 50%;
             display: inline-block;
             flex-shrink: 0;
+            cursor: pointer;
         }
 
         .dot-paid { background: var(--success); }
@@ -485,6 +547,65 @@
             border: 1px solid var(--border);
             font-size: 0.95rem;
         }
+
+        /* Модальне вікно редагування */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 1000;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--card);
+            border-radius: 14px;
+            width: 100%;
+            max-width: 560px;
+            padding: 22px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-header h3 {
+            font-size: 1.15rem;
+            color: var(--primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            color: var(--muted);
+            line-height: 1;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
     </style>
 </head>
 <body>
@@ -494,14 +615,6 @@
         <div>
             <h1>Час на мову — Облік учнів, фінанси та графік</h1>
             <div id="syncStatus" class="sync-status">🔄 Підключення до спільної бази...</div>
-        </div>
-        <div class="header-actions">
-            <button class="btn btn-excel" onclick="exportToExcel()">📊 Завантажити в Excel</button>
-            <button class="btn btn-outline" onclick="exportData()">⬇️ Резервна копія (.json)</button>
-            <label class="btn btn-outline" style="margin:0; cursor:pointer;">
-                ⬆️ Завантажити копію
-                <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
-            </label>
         </div>
     </header>
 
@@ -600,7 +713,7 @@
     <div class="card">
         <h2>🕒 Графік занять (по днях та годинах)</h2>
         <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 16px;">
-            Формується автоматично на основі списку учнів вище. Зелена крапка — оплачено, червона — не оплачено.
+            Натисніть <strong>✏️</strong> біля учня, щоб змінити день, час, курс чи оплату, або <strong>🗑️</strong> — щоб видалити.
         </p>
         <div class="schedule-grid" id="scheduleGrid"></div>
     </div>
@@ -619,6 +732,82 @@
             </div>
             <div class="chart-summary" id="chartSummary"></div>
         </div>
+    </div>
+
+    <!-- Блок експорту та резервних копій у самому низу -->
+    <div class="card">
+        <h2>📁 Експорт та резервне копіювання</h2>
+        <div class="bottom-actions">
+            <button class="btn btn-excel" onclick="exportToExcel()">📊 Завантажити в Excel</button>
+            <button class="btn btn-outline" onclick="exportData()">⬇️ Резервна копія (.json)</button>
+            <label class="btn btn-outline" style="margin:0; cursor:pointer;">
+                ⬆️ Завантажити копію
+                <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+            </label>
+        </div>
+    </div>
+</div>
+
+<!-- Модальне вікно редагування учня -->
+<div class="modal-backdrop" id="editModal" onclick="closeEditModalOnBackdrop(event)">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3>✏️ Редагувати дані учня</h3>
+            <button type="button" class="modal-close" onclick="closeEditModal()">&times;</button>
+        </div>
+        <form id="editStudentForm" onsubmit="saveEditedStudent(event)">
+            <input type="hidden" id="editStudentId">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="editStudentName">Ім'я та прізвище учня *</label>
+                    <input type="text" id="editStudentName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editCourse">Курс *</label>
+                    <select id="editCourse" onchange="updateEditDefaultPrice()" required>
+                        <option value="Англійська мова">Англійська мова</option>
+                        <option value="Польська мова">Польська мова</option>
+                        <option value="Підготовка до школи">Підготовка до школи</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="editCoursePrice">Вартість (грн/міс) *</label>
+                    <input type="number" id="editCoursePrice" min="0" step="50" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editStudyTime">Час навчання *</label>
+                    <input type="time" id="editStudyTime" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editPaidStatus">Статус оплати</label>
+                    <select id="editPaidStatus">
+                        <option value="true">✅ Оплачено</option>
+                        <option value="false">❌ Не оплачено</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 16px;">
+                <label>Дні навчання *</label>
+                <div class="days-selector" id="editDaysCheckboxes">
+                    <label class="day-chip"><input type="checkbox" value="Пн"> Понеділок</label>
+                    <label class="day-chip"><input type="checkbox" value="Вт"> Вівторок</label>
+                    <label class="day-chip"><input type="checkbox" value="Ср"> Середа</label>
+                    <label class="day-chip"><input type="checkbox" value="Чт"> Четвер</label>
+                    <label class="day-chip"><input type="checkbox" value="Пт"> П'ятниця</label>
+                    <label class="day-chip"><input type="checkbox" value="Сб"> Субота</label>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeEditModal()">Скасувати</button>
+                <button type="submit" class="btn btn-primary">💾 Зберегти зміни</button>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -726,6 +915,12 @@
         priceInput.value = COURSE_PRICES[selectedCourse] || 1500;
     }
 
+    function updateEditDefaultPrice() {
+        const selectedCourse = document.getElementById('editCourse').value;
+        const priceInput = document.getElementById('editCoursePrice');
+        priceInput.value = COURSE_PRICES[selectedCourse] || 1500;
+    }
+
     async function addStudent(event) {
         event.preventDefault();
 
@@ -765,6 +960,75 @@
         await saveToFirebase();
     }
 
+    function openEditModal(id) {
+        const student = students.find(s => s.id === id);
+        if (!student) return;
+
+        document.getElementById('editStudentId').value = student.id;
+        document.getElementById('editStudentName').value = student.name;
+        document.getElementById('editCourse').value = student.course;
+        document.getElementById('editCoursePrice').value = getStudentPrice(student);
+        document.getElementById('editStudyTime').value = student.time;
+        document.getElementById('editPaidStatus').value = student.paid ? 'true' : 'false';
+
+        const studentDays = Array.isArray(student.days) ? student.days : [];
+        document.querySelectorAll('#editDaysCheckboxes input').forEach(cb => {
+            cb.checked = studentDays.includes(cb.value);
+        });
+
+        document.getElementById('editModal').classList.add('open');
+    }
+
+    function closeEditModal() {
+        document.getElementById('editModal').classList.remove('open');
+    }
+
+    function closeEditModalOnBackdrop(event) {
+        if (event.target.id === 'editModal') {
+            closeEditModal();
+        }
+    }
+
+    async function saveEditedStudent(event) {
+        event.preventDefault();
+
+        const id = Number(document.getElementById('editStudentId').value);
+        const name = document.getElementById('editStudentName').value.trim();
+        const course = document.getElementById('editCourse').value;
+        const price = Number(document.getElementById('editCoursePrice').value) || 0;
+        const time = document.getElementById('editStudyTime').value;
+        const paid = document.getElementById('editPaidStatus').value === 'true';
+
+        const selectedDays = Array.from(document.querySelectorAll('#editDaysCheckboxes input:checked'))
+            .map(cb => cb.value);
+
+        if (selectedDays.length === 0) {
+            alert('Будь ласка, оберіть хоча б один день навчання!');
+            return;
+        }
+
+        await loadFromFirebase(true);
+
+        const index = students.findIndex(s => s.id === id);
+        if (index !== -1) {
+            students[index] = {
+                ...students[index],
+                name,
+                course,
+                price,
+                days: selectedDays,
+                time,
+                paid
+            };
+            closeEditModal();
+            renderAll();
+            await saveToFirebase();
+        } else {
+            closeEditModal();
+            alert('Учня не знайдено (можливо, його вже видалили з іншого пристрою).');
+        }
+    }
+
     async function togglePayment(id) {
         await loadFromFirebase(true);
         const student = students.find(s => s.id === id);
@@ -776,7 +1040,9 @@
     }
 
     async function deleteStudent(id) {
-        if (confirm('Видалити цього учня зі списку та розкладу?')) {
+        const student = students.find(s => s.id === id);
+        const studentLabel = student ? `«${student.name}»` : 'цього учня';
+        if (confirm(`Видалити ${studentLabel} зі списку та розкладу?`)) {
             await loadFromFirebase(true);
             students = students.filter(s => s.id !== id);
             renderAll();
@@ -973,7 +1239,10 @@
                     </button>
                 </td>
                 <td>
-                    <button class="btn btn-danger" onclick="deleteStudent(${s.id})" title="Видалити">🗑️</button>
+                    <div class="actions-cell">
+                        <button class="btn btn-edit" onclick="openEditModal(${s.id})" title="Редагувати">✏️</button>
+                        <button class="btn btn-danger" onclick="deleteStudent(${s.id})" title="Видалити">🗑️</button>
+                    </div>
                 </td>
             `;
             tbody.appendChild(tr);
@@ -1010,11 +1279,15 @@
                     byTime[time].forEach(st => {
                         contentHtml += `
                             <div class="slot-student">
-                                <div style="display:flex; align-items:center; gap:6px; overflow:hidden;">
-                                    <span class="dot-status ${st.paid ? 'dot-paid' : 'dot-unpaid'}" title="${st.paid ? 'Оплачено' : 'Не оплачено'}"></span>
+                                <div class="slot-student-info">
+                                    <span class="dot-status ${st.paid ? 'dot-paid' : 'dot-unpaid'}" onclick="togglePayment(${st.id})" title="${st.paid ? 'Оплачено (натисніть для зміни)' : 'Не оплачено (натисніть для зміни)'}"></span>
                                     <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><strong>${escapeHtml(st.name)}</strong></span>
                                 </div>
-                                ${getCourseBadge(st.course)}
+                                <div class="slot-student-actions">
+                                    ${getCourseBadge(st.course)}
+                                    <button class="mini-icon-btn edit" onclick="openEditModal(${st.id})" title="Редагувати">✏️</button>
+                                    <button class="mini-icon-btn del" onclick="deleteStudent(${st.id})" title="Видалити">🗑️</button>
+                                </div>
                             </div>
                         `;
                     });
