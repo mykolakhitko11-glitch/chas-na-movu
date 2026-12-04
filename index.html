@@ -174,7 +174,7 @@
 
         .form-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
             gap: 16px;
         }
 
@@ -297,6 +297,24 @@
         .badge-pl { background: var(--pl-color); color: var(--pl-text); }
         .badge-prep { background: var(--prep-color); color: var(--prep-text); }
 
+        .teacher-pill {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            white-space: nowrap;
+        }
+
+        .slot-teacher {
+            font-size: 0.76rem;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
         .price-tag {
             font-weight: 700;
             color: var(--text);
@@ -387,6 +405,13 @@
             gap: 6px;
             overflow: hidden;
             flex: 1;
+        }
+
+        .slot-student-text {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            line-height: 1.25;
         }
 
         .slot-student-actions {
@@ -628,6 +653,15 @@
                 </div>
 
                 <div class="form-group">
+                    <label for="teacher">Викладач *</label>
+                    <select id="teacher" required>
+                        <option value="Інна">Інна</option>
+                        <option value="Маша">Маша</option>
+                        <option value="Надя">Надя</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
                     <label for="course">Курс *</label>
                     <select id="course" onchange="updateDefaultPrice()" required>
                         <option value="Англійська мова">Англійська мова</option>
@@ -678,6 +712,12 @@
         <div class="filters-bar">
             <div class="filter-controls">
                 <input type="text" id="searchInput" placeholder="🔍 Пошук за ім'ям..." oninput="renderAll()">
+                <select id="filterTeacher" onchange="renderAll()">
+                    <option value="all">Усі викладачі</option>
+                    <option value="Інна">Інна</option>
+                    <option value="Маша">Маша</option>
+                    <option value="Надя">Надя</option>
+                </select>
                 <select id="filterCourse" onchange="renderAll()">
                     <option value="all">Усі курси</option>
                     <option value="Англійська мова">Англійська мова</option>
@@ -698,6 +738,7 @@
                 <thead>
                     <tr>
                         <th>Учень</th>
+                        <th>Викладач</th>
                         <th>Курс</th>
                         <th>Вартість</th>
                         <th>Дні та час</th>
@@ -713,7 +754,7 @@
     <div class="card">
         <h2>🕒 Графік занять (по днях та годинах)</h2>
         <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 16px;">
-            Натисніть <strong>✏️</strong> біля учня, щоб змінити день, час, курс чи оплату, або <strong>🗑️</strong> — щоб видалити.
+            Натисніть <strong>✏️</strong> біля учня, щоб змінити день, час, викладача, курс чи оплату, або <strong>🗑️</strong> — щоб видалити.
         </p>
         <div class="schedule-grid" id="scheduleGrid"></div>
     </div>
@@ -761,6 +802,15 @@
                 <div class="form-group">
                     <label for="editStudentName">Ім'я та прізвище учня *</label>
                     <input type="text" id="editStudentName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editTeacher">Викладач *</label>
+                    <select id="editTeacher" required>
+                        <option value="Інна">Інна</option>
+                        <option value="Маша">Маша</option>
+                        <option value="Надя">Надя</option>
+                    </select>
                 </div>
 
                 <div class="form-group">
@@ -909,6 +959,10 @@
         return COURSE_PRICES[student.course] || 0;
     }
 
+    function getStudentTeacher(student) {
+        return student.teacher || 'Не вказано';
+    }
+
     function updateDefaultPrice() {
         const selectedCourse = document.getElementById('course').value;
         const priceInput = document.getElementById('coursePrice');
@@ -925,6 +979,7 @@
         event.preventDefault();
 
         const name = document.getElementById('studentName').value.trim();
+        const teacher = document.getElementById('teacher').value;
         const course = document.getElementById('course').value;
         const price = Number(document.getElementById('coursePrice').value) || 0;
         const time = document.getElementById('studyTime').value;
@@ -943,6 +998,7 @@
         const newStudent = {
             id: Date.now(),
             name,
+            teacher,
             course,
             price,
             days: selectedDays,
@@ -966,6 +1022,7 @@
 
         document.getElementById('editStudentId').value = student.id;
         document.getElementById('editStudentName').value = student.name;
+        document.getElementById('editTeacher').value = student.teacher || 'Інна';
         document.getElementById('editCourse').value = student.course;
         document.getElementById('editCoursePrice').value = getStudentPrice(student);
         document.getElementById('editStudyTime').value = student.time;
@@ -994,6 +1051,7 @@
 
         const id = Number(document.getElementById('editStudentId').value);
         const name = document.getElementById('editStudentName').value.trim();
+        const teacher = document.getElementById('editTeacher').value;
         const course = document.getElementById('editCourse').value;
         const price = Number(document.getElementById('editCoursePrice').value) || 0;
         const time = document.getElementById('editStudyTime').value;
@@ -1014,6 +1072,7 @@
             students[index] = {
                 ...students[index],
                 name,
+                teacher,
                 course,
                 price,
                 days: selectedDays,
@@ -1062,17 +1121,19 @@
 
     function getFilteredStudents() {
         const search = document.getElementById('searchInput').value.toLowerCase();
+        const teacherFilter = document.getElementById('filterTeacher').value;
         const courseFilter = document.getElementById('filterCourse').value;
         const paymentFilter = document.getElementById('filterPayment').value;
 
         return students.filter(s => {
             const matchName = s.name.toLowerCase().includes(search);
+            const matchTeacher = teacherFilter === 'all' || s.teacher === teacherFilter;
             const matchCourse = courseFilter === 'all' || s.course === courseFilter;
             const matchPay = paymentFilter === 'all' ||
                 (paymentFilter === 'paid' && s.paid) ||
                 (paymentFilter === 'unpaid' && !s.paid);
 
-            return matchName && matchCourse && matchPay;
+            return matchName && matchTeacher && matchCourse && matchPay;
         });
     }
 
@@ -1218,7 +1279,7 @@
         tbody.innerHTML = '';
 
         if (filteredStudents.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color: var(--muted); padding: 24px;">Учнів не знайдено. Додайте першого учня у формі вище.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color: var(--muted); padding: 24px;">Учнів не знайдено. Додайте першого учня у формі вище.</td></tr>`;
             return;
         }
 
@@ -1226,10 +1287,12 @@
 
         sorted.forEach(s => {
             const price = getStudentPrice(s);
+            const teacher = getStudentTeacher(s);
             const daysList = Array.isArray(s.days) ? s.days.join(', ') : '';
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td><strong>${escapeHtml(s.name)}</strong></td>
+                <td><span class="teacher-pill">👩‍🏫 ${escapeHtml(teacher)}</span></td>
                 <td>${getCourseBadge(s.course)}</td>
                 <td><span class="price-tag">${formatMoney(price)}</span></td>
                 <td><strong>${daysList}</strong> о <strong>${s.time}</strong></td>
@@ -1277,11 +1340,15 @@
                         <div class="time-header">⏰ ${time}</div>`;
 
                     byTime[time].forEach(st => {
+                        const teacherLabel = st.teacher ? `<span class="slot-teacher">викл. ${escapeHtml(st.teacher)}</span>` : '';
                         contentHtml += `
                             <div class="slot-student">
                                 <div class="slot-student-info">
                                     <span class="dot-status ${st.paid ? 'dot-paid' : 'dot-unpaid'}" onclick="togglePayment(${st.id})" title="${st.paid ? 'Оплачено (натисніть для зміни)' : 'Не оплачено (натисніть для зміни)'}"></span>
-                                    <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><strong>${escapeHtml(st.name)}</strong></span>
+                                    <div class="slot-student-text">
+                                        <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><strong>${escapeHtml(st.name)}</strong></span>
+                                        ${teacherLabel}
+                                    </div>
                                 </div>
                                 <div class="slot-student-actions">
                                     ${getCourseBadge(st.course)}
@@ -1341,6 +1408,7 @@
         const rows = sorted.map((s, index) => ({
             '№': index + 1,
             'Учень': s.name,
+            'Викладач': getStudentTeacher(s),
             'Курс': s.course,
             'Вартість (грн)': getStudentPrice(s),
             'Дні навчання': Array.isArray(s.days) ? s.days.join(', ') : '',
@@ -1352,6 +1420,7 @@
         worksheet['!cols'] = [
             { wch: 5 },
             { wch: 28 },
+            { wch: 16 },
             { wch: 24 },
             { wch: 16 },
             { wch: 18 },
