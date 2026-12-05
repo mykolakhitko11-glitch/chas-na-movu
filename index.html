@@ -2,8 +2,20 @@
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Час на мову — Облік учнів, фінанси та розклад</title>
+
+    <!-- Налаштування PWA (режим мобільного додатка) -->
+    <meta name="application-name" content="Час на мову">
+    <meta name="apple-mobile-web-app-title" content="Час на мову">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="apple-touch-icon" id="appleTouchIcon">
+    <link rel="icon" id="favIcon">
+    <link rel="manifest" id="pwaManifest">
+
     <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
@@ -19,6 +31,8 @@
             --success-bg: #dcfce7;
             --danger: #dc2626;
             --danger-bg: #fee2e2;
+            --free: #0284c7;
+            --free-bg: #e0f2fe;
             --en-color: #dbeafe;
             --en-text: #1e40af;
             --pl-color: #fce7f3;
@@ -32,18 +46,141 @@
             margin: 0;
             padding: 0;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
             background-color: var(--bg);
             color: var(--text);
-            padding: 20px;
+            padding: 16px;
             line-height: 1.5;
+        }
+
+        /* Екран входу за PIN-кодом */
+        .pin-lock-screen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .pin-lock-screen.hidden {
+            display: none;
+        }
+
+        .pin-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 340px;
+            border-radius: 20px;
+            padding: 28px 22px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+        }
+
+        .pin-logo {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            background: #eff6ff;
+            color: var(--primary);
+            font-size: 1.7rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            border: 1px solid #bfdbfe;
+        }
+
+        .pin-card h2 {
+            font-size: 1.25rem;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .pin-card p {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-bottom: 18px;
+        }
+
+        .pin-dots {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .pin-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid #cbd5e1;
+            background: transparent;
+            transition: 0.15s;
+        }
+
+        .pin-dot.filled {
+            background: var(--primary);
+            border-color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .pin-dot.error {
+            background: var(--danger);
+            border-color: var(--danger);
+        }
+
+        .pin-error-msg {
+            color: var(--danger);
+            font-size: 0.82rem;
+            font-weight: 600;
+            min-height: 20px;
+            margin-bottom: 10px;
+        }
+
+        .pin-keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .pin-key {
+            padding: 14px 0;
+            font-size: 1.25rem;
+            font-weight: 700;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--text);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.12s;
+            user-select: none;
+        }
+
+        .pin-key:active {
+            background: #dbeafe;
+            border-color: var(--primary);
+            transform: scale(0.96);
+        }
+
+        .pin-key.action-key {
+            font-size: 1rem;
+            background: #f1f5f9;
+            color: var(--muted);
         }
 
         .container {
             max-width: 1200px;
             margin: 0 auto;
+        }
+
+        .container.locked {
+            display: none;
         }
 
         header {
@@ -60,8 +197,16 @@
         }
 
         header h1 {
-            font-size: 1.5rem;
+            font-size: 1.45rem;
             color: var(--primary);
+        }
+
+        .header-top-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-top: 6px;
         }
 
         .sync-status {
@@ -70,7 +215,6 @@
             gap: 6px;
             font-size: 0.85rem;
             font-weight: 600;
-            margin-top: 6px;
             padding: 4px 10px;
             border-radius: 20px;
             background: #f8fafc;
@@ -85,6 +229,71 @@
         .sync-status.error {
             background: var(--danger-bg);
             color: var(--danger);
+        }
+
+        .lock-btn {
+            background: #f1f5f9;
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .lock-btn:hover {
+            background: #e2e8f0;
+        }
+
+        .month-switcher {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 8px 12px;
+            border-radius: 10px;
+        }
+
+        .month-nav-btn {
+            background: white;
+            border: 1px solid #bfdbfe;
+            color: var(--primary);
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.15s;
+        }
+
+        .month-nav-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .month-input {
+            border: 1px solid #bfdbfe;
+            background: white;
+            color: var(--text);
+            font-weight: 700;
+            font-size: 0.95rem;
+            padding: 6px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .month-badge-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--primary);
+            padding: 0 4px;
+            white-space: nowrap;
         }
 
         .bottom-actions {
@@ -170,11 +379,26 @@
             margin-bottom: 16px;
             padding-bottom: 10px;
             border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .title-month-tag {
+            font-size: 0.85rem;
+            font-weight: 700;
+            background: #eff6ff;
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid #bfdbfe;
         }
 
         .form-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
             gap: 16px;
         }
 
@@ -243,13 +467,15 @@
 
         .stats {
             display: flex;
-            gap: 15px;
+            flex-wrap: wrap;
+            gap: 12px;
             font-size: 0.9rem;
             font-weight: 600;
         }
 
         .stat-paid { color: var(--success); }
         .stat-unpaid { color: var(--danger); }
+        .stat-free { color: var(--free); }
 
         .table-responsive {
             overflow-x: auto;
@@ -309,6 +535,18 @@
             white-space: nowrap;
         }
 
+        .grade-pill {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: #eef2ff;
+            color: #3730a3;
+            border: 1px solid #c7d2fe;
+            white-space: nowrap;
+        }
+
         .slot-teacher {
             font-size: 0.76rem;
             color: var(--muted);
@@ -340,6 +578,11 @@
         .pay-toggle.unpaid {
             background: var(--danger-bg);
             color: var(--danger);
+        }
+
+        .pay-toggle.free {
+            background: var(--free-bg);
+            color: var(--free);
         }
 
         .schedule-grid {
@@ -460,6 +703,7 @@
 
         .dot-paid { background: var(--success); }
         .dot-unpaid { background: var(--danger); }
+        .dot-free { background: var(--free); }
 
         .empty-msg {
             color: var(--muted);
@@ -573,7 +817,6 @@
             font-size: 0.95rem;
         }
 
-        /* Модальне вікно редагування */
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -593,7 +836,7 @@
             background: var(--card);
             border-radius: 14px;
             width: 100%;
-            max-width: 560px;
+            max-width: 580px;
             padding: 22px;
             box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
             max-height: 92vh;
@@ -635,11 +878,57 @@
 </head>
 <body>
 
-<div class="container">
+<!-- Екран блокування PIN-кодом -->
+<div class="pin-lock-screen" id="pinLockScreen">
+    <div class="pin-card">
+        <div class="pin-logo">🔐</div>
+        <h2>Час на мову</h2>
+        <p>Введіть PIN-код для доступу до бази</p>
+
+        <div class="pin-dots" id="pinDots">
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+        </div>
+
+        <div class="pin-error-msg" id="pinErrorMsg"></div>
+
+        <div class="pin-keypad">
+            <button type="button" class="pin-key" onclick="pressPinDigit('1')">1</button>
+            <button type="button" class="pin-key" onclick="pressPinDigit('2')">2</button>
+            <button type="button" class="pin-key" onclick="pressPinDigit('3')">3</button>
+            <button type="button" class="pin-key" onclick="pressPinDigit('4')">4</button>
+            <button type="button" class="pin-key" onclick="pressPinDigit('5')">5</button>
+            <button type="button" class="pin-key" onclick="pressPinDigit('6')">6</button>
+            <button type="button" class="pin-key" onclick="pressPinDigit('7')">7</button>
+            <button type="button" class="pin-key" onclick="pressPinDigit('8')">8</button>
+            <button type="button" class="pin-key" onclick="pressPinDigit('9')">9</button>
+            <button type="button" class="pin-key action-key" onclick="clearPin()">C</button>
+            <button type="button" class="pin-key" onclick="pressPinDigit('0')">0</button>
+            <button type="button" class="pin-key action-key" onclick="backspacePin()">⌫</button>
+        </div>
+    </div>
+</div>
+
+<!-- Основний інтерфейс -->
+<div class="container locked" id="mainAppContainer">
     <header>
         <div>
             <h1>Час на мову — Облік учнів, фінанси та графік</h1>
-            <div id="syncStatus" class="sync-status">🔄 Підключення до спільної бази...</div>
+            <div class="header-top-row">
+                <div id="syncStatus" class="sync-status">🔄 Підключення до спільної бази...</div>
+                <button type="button" class="lock-btn" onclick="lockApp()" title="Заблокувати доступ">🔒 Вийти</button>
+            </div>
+        </div>
+
+        <div class="month-switcher" title="Оберіть місяць для обліку оплат">
+            <button type="button" class="month-nav-btn" onclick="changeMonth(-1)" title="Попередній місяць">◀</button>
+            <input type="month" id="selectedMonthInput" class="month-input" onchange="onMonthInputChange()">
+            <button type="button" class="month-nav-btn" onclick="changeMonth(1)" title="Наступний місяць">▶</button>
+            <span class="month-badge-label" id="monthLabelText"></span>
         </div>
     </header>
 
@@ -650,6 +939,25 @@
                 <div class="form-group">
                     <label for="studentName">Ім'я та прізвище учня *</label>
                     <input type="text" id="studentName" placeholder="Напр.: Олена Ковальчук" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="studentGrade">Клас *</label>
+                    <select id="studentGrade" required>
+                        <option value="Дошкільнята">Дошкільнята</option>
+                        <option value="1 клас" selected>1 клас</option>
+                        <option value="2 клас">2 клас</option>
+                        <option value="3 клас">3 клас</option>
+                        <option value="4 клас">4 клас</option>
+                        <option value="5 клас">5 клас</option>
+                        <option value="6 клас">6 клас</option>
+                        <option value="7 клас">7 клас</option>
+                        <option value="8 клас">8 клас</option>
+                        <option value="9 клас">9 клас</option>
+                        <option value="10 клас">10 клас</option>
+                        <option value="11 клас">11 клас</option>
+                        <option value="Дорослий">Дорослий</option>
+                    </select>
                 </div>
 
                 <div class="form-group">
@@ -681,10 +989,11 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="paidStatus">Статус оплати</label>
-                    <select id="paidStatus">
-                        <option value="true">✅ Оплачено</option>
-                        <option value="false">❌ Не оплачено</option>
+                    <label for="paidStatus">Оплата (<span class="current-month-inline"></span>)</label>
+                    <select id="paidStatus" onchange="onAddStatusChange()">
+                        <option value="paid">✅ Оплачено</option>
+                        <option value="unpaid" selected>❌ Не оплачено</option>
+                        <option value="free">🎁 Безкоштовно</option>
                     </select>
                 </div>
             </div>
@@ -708,10 +1017,29 @@
     </div>
 
     <div class="card">
-        <h2>📋 Список учнів</h2>
+        <h2>
+            <span>📋 Список учнів</span>
+            <span class="title-month-tag">Оплати за: <span class="current-month-inline"></span></span>
+        </h2>
         <div class="filters-bar">
             <div class="filter-controls">
                 <input type="text" id="searchInput" placeholder="🔍 Пошук за ім'ям..." oninput="renderAll()">
+                <select id="filterGrade" onchange="renderAll()">
+                    <option value="all">Усі класи</option>
+                    <option value="Дошкільнята">Дошкільнята</option>
+                    <option value="1 клас">1 клас</option>
+                    <option value="2 клас">2 клас</option>
+                    <option value="3 клас">3 клас</option>
+                    <option value="4 клас">4 клас</option>
+                    <option value="5 клас">5 клас</option>
+                    <option value="6 клас">6 клас</option>
+                    <option value="7 клас">7 клас</option>
+                    <option value="8 клас">8 клас</option>
+                    <option value="9 клас">9 клас</option>
+                    <option value="10 клас">10 клас</option>
+                    <option value="11 клас">11 клас</option>
+                    <option value="Дорослий">Дорослий</option>
+                </select>
                 <select id="filterTeacher" onchange="renderAll()">
                     <option value="all">Усі викладачі</option>
                     <option value="Інна">Інна</option>
@@ -728,6 +1056,7 @@
                     <option value="all">Усі оплати</option>
                     <option value="paid">Лише оплачені</option>
                     <option value="unpaid">Боржники (не оплачено)</option>
+                    <option value="free">Безкоштовно</option>
                 </select>
             </div>
             <div class="stats" id="statsDisplay"></div>
@@ -738,11 +1067,12 @@
                 <thead>
                     <tr>
                         <th>Учень</th>
+                        <th>Клас</th>
                         <th>Викладач</th>
                         <th>Курс</th>
                         <th>Вартість</th>
                         <th>Дні та час</th>
-                        <th>Оплата (натисніть для зміни)</th>
+                        <th>Оплата за <span class="current-month-inline"></span></th>
                         <th>Дії</th>
                     </tr>
                 </thead>
@@ -752,15 +1082,21 @@
     </div>
 
     <div class="card">
-        <h2>🕒 Графік занять (по днях та годинах)</h2>
+        <h2>
+            <span>🕒 Графік занять (по днях та годинах)</span>
+            <span class="title-month-tag">Статус оплат: <span class="current-month-inline"></span></span>
+        </h2>
         <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 16px;">
-            Натисніть <strong>✏️</strong> біля учня, щоб змінити день, час, викладача, курс чи оплату, або <strong>🗑️</strong> — щоб видалити.
+            Зелена крапка — оплачено, червона — не оплачено, синя — безкоштовно. Натисніть <strong>✏️</strong> для редагування або <strong>🗑️</strong> для видалення.
         </p>
         <div class="schedule-grid" id="scheduleGrid"></div>
     </div>
 
     <div class="card">
-        <h2>💰 Фінансовий підсумок за місяць</h2>
+        <h2>
+            <span>💰 Фінансовий підсумок</span>
+            <span class="title-month-tag"><span class="current-month-inline"></span></span>
+        </h2>
         <div class="finance-grid" id="financeSummaryCards"></div>
         <div class="course-revenue-row" id="courseRevenueBreakdown"></div>
     </div>
@@ -775,11 +1111,10 @@
         </div>
     </div>
 
-    <!-- Блок експорту та резервних копій у самому низу -->
     <div class="card">
         <h2>📁 Експорт та резервне копіювання</h2>
         <div class="bottom-actions">
-            <button class="btn btn-excel" onclick="exportToExcel()">📊 Завантажити в Excel</button>
+            <button class="btn btn-excel" onclick="exportToExcel()">📊 Завантажити в Excel (<span class="current-month-inline"></span>)</button>
             <button class="btn btn-outline" onclick="exportData()">⬇️ Резервна копія (.json)</button>
             <label class="btn btn-outline" style="margin:0; cursor:pointer;">
                 ⬆️ Завантажити копію
@@ -802,6 +1137,25 @@
                 <div class="form-group">
                     <label for="editStudentName">Ім'я та прізвище учня *</label>
                     <input type="text" id="editStudentName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editStudentGrade">Клас *</label>
+                    <select id="editStudentGrade" required>
+                        <option value="Дошкільнята">Дошкільнята</option>
+                        <option value="1 клас">1 клас</option>
+                        <option value="2 клас">2 клас</option>
+                        <option value="3 клас">3 клас</option>
+                        <option value="4 клас">4 клас</option>
+                        <option value="5 клас">5 клас</option>
+                        <option value="6 клас">6 клас</option>
+                        <option value="7 клас">7 клас</option>
+                        <option value="8 клас">8 клас</option>
+                        <option value="9 клас">9 клас</option>
+                        <option value="10 клас">10 клас</option>
+                        <option value="11 клас">11 клас</option>
+                        <option value="Дорослий">Дорослий</option>
+                    </select>
                 </div>
 
                 <div class="form-group">
@@ -833,10 +1187,11 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="editPaidStatus">Статус оплати</label>
+                    <label for="editPaidStatus">Оплата (<span class="current-month-inline"></span>)</label>
                     <select id="editPaidStatus">
-                        <option value="true">✅ Оплачено</option>
-                        <option value="false">❌ Не оплачено</option>
+                        <option value="paid">✅ Оплачено</option>
+                        <option value="unpaid">❌ Не оплачено</option>
+                        <option value="free">🎁 Безкоштовно</option>
                     </select>
                 </div>
             </div>
@@ -862,6 +1217,121 @@
 </div>
 
 <script>
+    // Налаштування PIN-коду та PWA
+    const ACCESS_PIN = '050697';
+    const PIN_SESSION_KEY = 'chas_na_movu_unlocked_v1';
+    let enteredPin = '';
+    let syncTimer = null;
+
+    function setupPwaAssets() {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+            <rect width="512" height="512" rx="110" fill="#2563eb"/>
+            <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="bold" font-size="185">ЧМ</text>
+        </svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+        document.getElementById('appleTouchIcon').setAttribute('href', iconUrl);
+        document.getElementById('favIcon').setAttribute('href', iconUrl);
+
+        const manifestObj = {
+            name: 'Час на мову — Облік учнів',
+            short_name: 'Час на мову',
+            start_url: window.location.href,
+            display: 'standalone',
+            background_color: '#f1f5f9',
+            theme_color: '#2563eb',
+            icons: [
+                {
+                    src: iconUrl,
+                    sizes: '512x512',
+                    type: 'image/svg+xml',
+                    purpose: 'any maskable'
+                }
+            ]
+        };
+        const manifestUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+        document.getElementById('pwaManifest').setAttribute('href', manifestUrl);
+    }
+
+    function updatePinDots(isError = false) {
+        const dots = document.querySelectorAll('#pinDots .pin-dot');
+        dots.forEach((dot, idx) => {
+            dot.classList.remove('filled', 'error');
+            if (isError) {
+                dot.classList.add('error');
+            } else if (idx < enteredPin.length) {
+                dot.classList.add('filled');
+            }
+        });
+    }
+
+    function pressPinDigit(digit) {
+        if (enteredPin.length >= ACCESS_PIN.length) return;
+        enteredPin += digit;
+        document.getElementById('pinErrorMsg').textContent = '';
+        updatePinDots(false);
+
+        if (enteredPin.length === ACCESS_PIN.length) {
+            if (enteredPin === ACCESS_PIN) {
+                sessionStorage.setItem(PIN_SESSION_KEY, '1');
+                unlockApp();
+            } else {
+                document.getElementById('pinErrorMsg').textContent = 'Невірний PIN-код. Спробуйте ще раз';
+                updatePinDots(true);
+                setTimeout(() => {
+                    enteredPin = '';
+                    updatePinDots(false);
+                }, 450);
+            }
+        }
+    }
+
+    function backspacePin() {
+        enteredPin = enteredPin.slice(0, -1);
+        document.getElementById('pinErrorMsg').textContent = '';
+        updatePinDots(false);
+    }
+
+    function clearPin() {
+        enteredPin = '';
+        document.getElementById('pinErrorMsg').textContent = '';
+        updatePinDots(false);
+    }
+
+    function unlockApp() {
+        document.getElementById('pinLockScreen').classList.add('hidden');
+        document.getElementById('mainAppContainer').classList.remove('locked');
+        updateMonthUI();
+        loadFromFirebase(false);
+        if (!syncTimer) {
+            syncTimer = setInterval(() => {
+                loadFromFirebase(true);
+            }, 5000);
+        }
+    }
+
+    function lockApp() {
+        sessionStorage.removeItem(PIN_SESSION_KEY);
+        enteredPin = '';
+        updatePinDots(false);
+        document.getElementById('pinErrorMsg').textContent = '';
+        document.getElementById('mainAppContainer').classList.add('locked');
+        document.getElementById('pinLockScreen').classList.remove('hidden');
+    }
+
+    // Підтримка введення PIN з фізичної клавіатури комп'ютера
+    document.addEventListener('keydown', (e) => {
+        const lockScreen = document.getElementById('pinLockScreen');
+        if (lockScreen.classList.contains('hidden')) return;
+        if (e.key >= '0' && e.key <= '9') {
+            pressPinDigit(e.key);
+        } else if (e.key === 'Backspace') {
+            backspacePin();
+        } else if (e.key === 'Escape' || e.key === 'Delete') {
+            clearPin();
+        }
+    });
+
+    // Основна логіка обліку
     const FIREBASE_DB_URL = 'https://oblk-61474-default-rtdb.firebaseio.com/chas_na_movu_students.json';
     const LOCAL_BACKUP_KEY = 'chas_na_movu_students_v1';
 
@@ -875,15 +1345,113 @@
         'Сб': 'Субота'
     };
 
+    const MONTHS_UA = [
+        'Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень',
+        'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'
+    ];
+
     const COURSE_PRICES = {
         'Англійська мова': 1600,
         'Польська мова': 1500,
         'Підготовка до школи': 1400
     };
 
+    function getCurrentMonthKey() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        return `${year}-${month}`;
+    }
+
+    const INITIAL_MONTH_KEY = getCurrentMonthKey();
+    let selectedMonth = INITIAL_MONTH_KEY;
+
     let students = [];
     let coursesChartInstance = null;
     let isSaving = false;
+
+    function formatMonthUkr(monthKey) {
+        if (!monthKey || !monthKey.includes('-')) return monthKey;
+        const [year, monthStr] = monthKey.split('-');
+        const monthIdx = parseInt(monthStr, 10) - 1;
+        const monthName = MONTHS_UA[monthIdx] || monthStr;
+        return `${monthName} ${year}`;
+    }
+
+    function updateMonthUI() {
+        const input = document.getElementById('selectedMonthInput');
+        if (input.value !== selectedMonth) {
+            input.value = selectedMonth;
+        }
+        const humanLabel = formatMonthUkr(selectedMonth);
+        document.getElementById('monthLabelText').textContent = humanLabel;
+        document.querySelectorAll('.current-month-inline').forEach(el => {
+            el.textContent = humanLabel;
+        });
+    }
+
+    function changeMonth(delta) {
+        const [yearStr, monthStr] = selectedMonth.split('-');
+        let year = parseInt(yearStr, 10);
+        let month = parseInt(monthStr, 10) + delta;
+
+        if (month > 12) {
+            month = 1;
+            year++;
+        } else if (month < 1) {
+            month = 12;
+            year--;
+        }
+
+        selectedMonth = `${year}-${String(month).padStart(2, '0')}`;
+        updateMonthUI();
+        renderAll();
+    }
+
+    function onMonthInputChange() {
+        const val = document.getElementById('selectedMonthInput').value;
+        if (val) {
+            selectedMonth = val;
+            updateMonthUI();
+            renderAll();
+        }
+    }
+
+    function normalizePaymentStatus(rawValue) {
+        if (rawValue === 'free') return 'free';
+        if (rawValue === 'paid' || rawValue === true) return 'paid';
+        return 'unpaid';
+    }
+
+    function getStudentPaymentStatus(student, monthKey = selectedMonth) {
+        if (student.payments && typeof student.payments === 'object') {
+            if (Object.prototype.hasOwnProperty.call(student.payments, monthKey)) {
+                return normalizePaymentStatus(student.payments[monthKey]);
+            }
+            if (monthKey === INITIAL_MONTH_KEY && student.paid !== undefined) {
+                return normalizePaymentStatus(student.paid);
+            }
+            return 'unpaid';
+        }
+        if (monthKey === INITIAL_MONTH_KEY && student.paid !== undefined) {
+            return normalizePaymentStatus(student.paid);
+        }
+        return 'unpaid';
+    }
+
+    function setStudentPaymentStatus(student, monthKey, status) {
+        const normalized = normalizePaymentStatus(status);
+        if (!student.payments || typeof student.payments !== 'object') {
+            student.payments = {};
+            if (student.paid !== undefined) {
+                student.payments[INITIAL_MONTH_KEY] = normalizePaymentStatus(student.paid);
+            }
+        }
+        student.payments[monthKey] = normalized;
+        if (monthKey === INITIAL_MONTH_KEY) {
+            student.paid = normalized === 'free' ? 'free' : (normalized === 'paid');
+        }
+    }
 
     function setSyncStatus(type, text) {
         const el = document.getElementById('syncStatus');
@@ -963,27 +1531,49 @@
         return student.teacher || 'Не вказано';
     }
 
+    function getStudentGrade(student) {
+        return student.grade || 'Не вказано';
+    }
+
     function updateDefaultPrice() {
         const selectedCourse = document.getElementById('course').value;
         const priceInput = document.getElementById('coursePrice');
-        priceInput.value = COURSE_PRICES[selectedCourse] || 1500;
+        if (selectedCourse === 'Підготовка до школи') {
+            document.getElementById('studentGrade').value = 'Дошкільнята';
+        }
+        if (document.getElementById('paidStatus').value !== 'free') {
+            priceInput.value = COURSE_PRICES[selectedCourse] || 1500;
+        }
+    }
+
+    function onAddStatusChange() {
+        const status = document.getElementById('paidStatus').value;
+        const priceInput = document.getElementById('coursePrice');
+        if (status === 'free') {
+            priceInput.value = 0;
+        } else if (Number(priceInput.value) === 0) {
+            updateDefaultPrice();
+        }
     }
 
     function updateEditDefaultPrice() {
         const selectedCourse = document.getElementById('editCourse').value;
         const priceInput = document.getElementById('editCoursePrice');
-        priceInput.value = COURSE_PRICES[selectedCourse] || 1500;
+        if (document.getElementById('editPaidStatus').value !== 'free') {
+            priceInput.value = COURSE_PRICES[selectedCourse] || 1500;
+        }
     }
 
     async function addStudent(event) {
         event.preventDefault();
 
         const name = document.getElementById('studentName').value.trim();
+        const grade = document.getElementById('studentGrade').value;
         const teacher = document.getElementById('teacher').value;
         const course = document.getElementById('course').value;
-        const price = Number(document.getElementById('coursePrice').value) || 0;
+        const status = normalizePaymentStatus(document.getElementById('paidStatus').value);
+        const price = status === 'free' ? 0 : (Number(document.getElementById('coursePrice').value) || 0);
         const time = document.getElementById('studyTime').value;
-        const paid = document.getElementById('paidStatus').value === 'true';
 
         const selectedDays = Array.from(document.querySelectorAll('#daysCheckboxes input:checked'))
             .map(cb => cb.value);
@@ -998,18 +1588,23 @@
         const newStudent = {
             id: Date.now(),
             name,
+            grade,
             teacher,
             course,
             price,
             days: selectedDays,
             time,
-            paid
+            paid: selectedMonth === INITIAL_MONTH_KEY ? (status === 'free' ? 'free' : status === 'paid') : false,
+            payments: {
+                [selectedMonth]: status
+            }
         };
 
         students.push(newStudent);
         renderAll();
 
         document.getElementById('studentName').value = '';
+        document.getElementById('paidStatus').value = 'unpaid';
         document.querySelectorAll('#daysCheckboxes input').forEach(cb => cb.checked = false);
         updateDefaultPrice();
 
@@ -1022,11 +1617,12 @@
 
         document.getElementById('editStudentId').value = student.id;
         document.getElementById('editStudentName').value = student.name;
+        document.getElementById('editStudentGrade').value = student.grade || '1 клас';
         document.getElementById('editTeacher').value = student.teacher || 'Інна';
         document.getElementById('editCourse').value = student.course;
         document.getElementById('editCoursePrice').value = getStudentPrice(student);
         document.getElementById('editStudyTime').value = student.time;
-        document.getElementById('editPaidStatus').value = student.paid ? 'true' : 'false';
+        document.getElementById('editPaidStatus').value = getStudentPaymentStatus(student, selectedMonth);
 
         const studentDays = Array.isArray(student.days) ? student.days : [];
         document.querySelectorAll('#editDaysCheckboxes input').forEach(cb => {
@@ -1051,11 +1647,13 @@
 
         const id = Number(document.getElementById('editStudentId').value);
         const name = document.getElementById('editStudentName').value.trim();
+        const grade = document.getElementById('editStudentGrade').value;
         const teacher = document.getElementById('editTeacher').value;
         const course = document.getElementById('editCourse').value;
-        const price = Number(document.getElementById('editCoursePrice').value) || 0;
+        const status = normalizePaymentStatus(document.getElementById('editPaidStatus').value);
+        const rawPrice = Number(document.getElementById('editCoursePrice').value) || 0;
+        const price = status === 'free' ? 0 : rawPrice;
         const time = document.getElementById('editStudyTime').value;
-        const paid = document.getElementById('editPaidStatus').value === 'true';
 
         const selectedDays = Array.from(document.querySelectorAll('#editDaysCheckboxes input:checked'))
             .map(cb => cb.value);
@@ -1069,16 +1667,19 @@
 
         const index = students.findIndex(s => s.id === id);
         if (index !== -1) {
-            students[index] = {
+            const updatedStudent = {
                 ...students[index],
                 name,
+                grade,
                 teacher,
                 course,
                 price,
                 days: selectedDays,
-                time,
-                paid
+                time
             };
+            setStudentPaymentStatus(updatedStudent, selectedMonth, status);
+            students[index] = updatedStudent;
+
             closeEditModal();
             renderAll();
             await saveToFirebase();
@@ -1092,7 +1693,9 @@
         await loadFromFirebase(true);
         const student = students.find(s => s.id === id);
         if (student) {
-            student.paid = !student.paid;
+            const current = getStudentPaymentStatus(student, selectedMonth);
+            const next = current === 'unpaid' ? 'paid' : (current === 'paid' ? 'free' : 'unpaid');
+            setStudentPaymentStatus(student, selectedMonth, next);
             renderAll();
             await saveToFirebase();
         }
@@ -1119,21 +1722,28 @@
         return `<span class="badge badge-prep">Підготовка до школи</span>`;
     }
 
+    function getPaymentButtonText(status) {
+        if (status === 'paid') return '✅ Оплачено';
+        if (status === 'free') return '🎁 Безкоштовно';
+        return '❌ Не оплачено';
+    }
+
     function getFilteredStudents() {
         const search = document.getElementById('searchInput').value.toLowerCase();
+        const gradeFilter = document.getElementById('filterGrade').value;
         const teacherFilter = document.getElementById('filterTeacher').value;
         const courseFilter = document.getElementById('filterCourse').value;
         const paymentFilter = document.getElementById('filterPayment').value;
 
         return students.filter(s => {
+            const status = getStudentPaymentStatus(s, selectedMonth);
             const matchName = s.name.toLowerCase().includes(search);
+            const matchGrade = gradeFilter === 'all' || s.grade === gradeFilter;
             const matchTeacher = teacherFilter === 'all' || s.teacher === teacherFilter;
             const matchCourse = courseFilter === 'all' || s.course === courseFilter;
-            const matchPay = paymentFilter === 'all' ||
-                (paymentFilter === 'paid' && s.paid) ||
-                (paymentFilter === 'unpaid' && !s.paid);
+            const matchPay = paymentFilter === 'all' || status === paymentFilter;
 
-            return matchName && matchTeacher && matchCourse && matchPay;
+            return matchName && matchGrade && matchTeacher && matchCourse && matchPay;
         });
     }
 
@@ -1144,6 +1754,7 @@
 
         let paidStudentsCount = 0;
         let debtStudentsCount = 0;
+        let freeStudentsCount = 0;
 
         const courseTotals = {
             'Англійська мова': { paid: 0, total: 0 },
@@ -1152,14 +1763,21 @@
         };
 
         students.forEach(s => {
-            const price = getStudentPrice(s);
+            const status = getStudentPaymentStatus(s, selectedMonth);
+            const price = status === 'free' ? 0 : getStudentPrice(s);
+
+            if (status === 'free') {
+                freeStudentsCount++;
+                return;
+            }
+
             totalExpected += price;
 
             if (courseTotals[s.course]) {
                 courseTotals[s.course].total += price;
             }
 
-            if (s.paid) {
+            if (status === 'paid') {
                 totalPaid += price;
                 paidStudentsCount++;
                 if (courseTotals[s.course]) {
@@ -1171,21 +1789,23 @@
             }
         });
 
+        const payableStudents = students.length - freeStudentsCount;
+
         document.getElementById('financeSummaryCards').innerHTML = `
             <div class="finance-box paid-box">
-                <div class="finance-label">✅ Зароблено (вже оплачено)</div>
+                <div class="finance-label">✅ Зароблено (${formatMonthUkr(selectedMonth)})</div>
                 <div class="finance-value">${formatMoney(totalPaid)}</div>
-                <div class="finance-sub">Оплатили: ${paidStudentsCount} з ${students.length} учн.</div>
+                <div class="finance-sub">Оплатили: ${paidStudentsCount} з ${payableStudents} учн.</div>
             </div>
             <div class="finance-box debt-box">
-                <div class="finance-label">⏳ Очікується (не оплачено)</div>
+                <div class="finance-label">⏳ Очікується (${formatMonthUkr(selectedMonth)})</div>
                 <div class="finance-value">${formatMoney(totalDebt)}</div>
-                <div class="finance-sub">Боржників: ${debtStudentsCount} учн.</div>
+                <div class="finance-sub">Не оплатили: ${debtStudentsCount} учн.</div>
             </div>
             <div class="finance-box total-box">
                 <div class="finance-label">💼 Загальний план за місяць</div>
                 <div class="finance-value">${formatMoney(totalExpected)}</div>
-                <div class="finance-sub">Усі активні учні (${students.length})</div>
+                <div class="finance-sub">Платних: ${payableStudents} учн.${freeStudentsCount > 0 ? ` • Безкоштовно: ${freeStudentsCount}` : ''}</div>
             </div>
         `;
 
@@ -1279,26 +1899,30 @@
         tbody.innerHTML = '';
 
         if (filteredStudents.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color: var(--muted); padding: 24px;">Учнів не знайдено. Додайте першого учня у формі вище.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color: var(--muted); padding: 24px;">Учнів не знайдено. Додайте першого учня у формі вище.</td></tr>`;
             return;
         }
 
         const sorted = [...filteredStudents].sort((a, b) => a.time.localeCompare(b.time));
 
         sorted.forEach(s => {
-            const price = getStudentPrice(s);
+            const status = getStudentPaymentStatus(s, selectedMonth);
+            const price = status === 'free' ? 0 : getStudentPrice(s);
+            const grade = getStudentGrade(s);
             const teacher = getStudentTeacher(s);
             const daysList = Array.isArray(s.days) ? s.days.join(', ') : '';
+            const priceDisplay = status === 'free' ? '0 грн (безкошт.)' : formatMoney(price);
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td><strong>${escapeHtml(s.name)}</strong></td>
+                <td><span class="grade-pill">${escapeHtml(grade)}</span></td>
                 <td><span class="teacher-pill">👩‍🏫 ${escapeHtml(teacher)}</span></td>
                 <td>${getCourseBadge(s.course)}</td>
-                <td><span class="price-tag">${formatMoney(price)}</span></td>
+                <td><span class="price-tag">${priceDisplay}</span></td>
                 <td><strong>${daysList}</strong> о <strong>${s.time}</strong></td>
                 <td>
-                    <button class="pay-toggle ${s.paid ? 'paid' : 'unpaid'}" onclick="togglePayment(${s.id})">
-                        ${s.paid ? '✅ Оплачено' : '❌ Не оплачено'}
+                    <button class="pay-toggle ${status}" onclick="togglePayment(${s.id})" title="Натисніть, щоб змінити статус">
+                        ${getPaymentButtonText(status)}
                     </button>
                 </td>
                 <td>
@@ -1340,14 +1964,21 @@
                         <div class="time-header">⏰ ${time}</div>`;
 
                     byTime[time].forEach(st => {
-                        const teacherLabel = st.teacher ? `<span class="slot-teacher">викл. ${escapeHtml(st.teacher)}</span>` : '';
+                        const status = getStudentPaymentStatus(st, selectedMonth);
+                        const dotClass = status === 'paid' ? 'dot-paid' : (status === 'free' ? 'dot-free' : 'dot-unpaid');
+                        const statusLabel = status === 'paid' ? 'Оплачено' : (status === 'free' ? 'Безкоштовно' : 'Не оплачено');
+                        const metaParts = [];
+                        if (st.grade) metaParts.push(escapeHtml(st.grade));
+                        if (st.teacher) metaParts.push(`викл. ${escapeHtml(st.teacher)}`);
+                        const metaLabel = metaParts.length > 0 ? `<span class="slot-teacher">${metaParts.join(' • ')}</span>` : '';
+
                         contentHtml += `
                             <div class="slot-student">
                                 <div class="slot-student-info">
-                                    <span class="dot-status ${st.paid ? 'dot-paid' : 'dot-unpaid'}" onclick="togglePayment(${st.id})" title="${st.paid ? 'Оплачено (натисніть для зміни)' : 'Не оплачено (натисніть для зміни)'}"></span>
+                                    <span class="dot-status ${dotClass}" onclick="togglePayment(${st.id})" title="${statusLabel} (натисніть для зміни)"></span>
                                     <div class="slot-student-text">
                                         <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><strong>${escapeHtml(st.name)}</strong></span>
-                                        ${teacherLabel}
+                                        ${metaLabel}
                                     </div>
                                 </div>
                                 <div class="slot-student-actions">
@@ -1369,12 +2000,14 @@
     }
 
     function renderStats(filteredStudents) {
-        const paidCount = filteredStudents.filter(s => s.paid).length;
-        const unpaidCount = filteredStudents.length - paidCount;
+        const paidCount = filteredStudents.filter(s => getStudentPaymentStatus(s, selectedMonth) === 'paid').length;
+        const unpaidCount = filteredStudents.filter(s => getStudentPaymentStatus(s, selectedMonth) === 'unpaid').length;
+        const freeCount = filteredStudents.filter(s => getStudentPaymentStatus(s, selectedMonth) === 'free').length;
         document.getElementById('statsDisplay').innerHTML = `
             <span>Всього: ${filteredStudents.length}</span>
             <span class="stat-paid">Оплачено: ${paidCount}</span>
-            <span class="stat-unpaid">Борг: ${unpaidCount}</span>
+            <span class="stat-unpaid">Не оплачено: ${unpaidCount}</span>
+            <span class="stat-free">Безкоштовно: ${freeCount}</span>
         `;
     }
 
@@ -1404,35 +2037,41 @@
         }
 
         const sorted = [...students].sort((a, b) => a.time.localeCompare(b.time));
+        const monthName = formatMonthUkr(selectedMonth);
 
-        const rows = sorted.map((s, index) => ({
-            '№': index + 1,
-            'Учень': s.name,
-            'Викладач': getStudentTeacher(s),
-            'Курс': s.course,
-            'Вартість (грн)': getStudentPrice(s),
-            'Дні навчання': Array.isArray(s.days) ? s.days.join(', ') : '',
-            'Час': s.time,
-            'Оплата': s.paid ? 'Оплачено' : 'Не оплачено'
-        }));
+        const rows = sorted.map((s, index) => {
+            const status = getStudentPaymentStatus(s, selectedMonth);
+            const statusText = status === 'paid' ? 'Оплачено' : (status === 'free' ? 'Безкоштовно' : 'Не оплачено');
+            return {
+                '№': index + 1,
+                'Учень': s.name,
+                'Клас': getStudentGrade(s),
+                'Викладач': getStudentTeacher(s),
+                'Курс': s.course,
+                'Вартість (грн)': status === 'free' ? 0 : getStudentPrice(s),
+                'Дні навчання': Array.isArray(s.days) ? s.days.join(', ') : '',
+                'Час': s.time,
+                [`Оплата (${monthName})`]: statusText
+            };
+        });
 
         const worksheet = XLSX.utils.json_to_sheet(rows);
         worksheet['!cols'] = [
             { wch: 5 },
             { wch: 28 },
+            { wch: 15 },
             { wch: 16 },
             { wch: 24 },
             { wch: 16 },
             { wch: 18 },
             { wch: 10 },
-            { wch: 15 }
+            { wch: 22 }
         ];
 
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, 'Учні');
 
-        const date = new Date().toISOString().slice(0, 10);
-        XLSX.writeFile(workbook, `Учні_Час_на_мову_${date}.xlsx`);
+        XLSX.writeFile(workbook, `Учні_Час_на_мову_${selectedMonth}.xlsx`);
     }
 
     function exportData() {
@@ -1470,11 +2109,11 @@
         event.target.value = '';
     }
 
-    loadFromFirebase(false);
-
-    setInterval(() => {
-        loadFromFirebase(true);
-    }, 5000);
+    // Ініціалізація при завантаженні сторінки
+    setupPwaAssets();
+    if (sessionStorage.getItem(PIN_SESSION_KEY) === '1') {
+        unlockApp();
+    }
 </script>
 
 </body>
