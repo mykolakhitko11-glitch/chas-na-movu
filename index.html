@@ -1204,8 +1204,10 @@
 <script>
     // Налаштування PIN-коду та PWA
     const ACCESS_PIN = '050697';
-    const PIN_SESSION_KEY = 'chas_na_movu_unlocked_v1';
-    const TEACHER_FIXED_RATE = 300; // Фіксована оплата Маші та Наді за 1 оплачену дитину в місяць
+    const TEACHER_RATES = {
+        'Маша': 400, // Фіксована оплата Маші за 1 оплачену дитину в місяць
+        'Надя': 250  // Фіксована оплата Наді за 1 оплачену дитину в місяць
+    };
     let enteredPin = '';
     let syncTimer = null;
 
@@ -1258,7 +1260,6 @@
 
         if (enteredPin.length === ACCESS_PIN.length) {
             if (enteredPin === ACCESS_PIN) {
-                sessionStorage.setItem(PIN_SESSION_KEY, '1');
                 unlockApp();
             } else {
                 document.getElementById('pinErrorMsg').textContent = 'Невірний PIN-код. Спробуйте ще раз';
@@ -1296,7 +1297,6 @@
     }
 
     function lockApp() {
-        sessionStorage.removeItem(PIN_SESSION_KEY);
         enteredPin = '';
         updatePinDots(false);
         document.getElementById('pinErrorMsg').textContent = '';
@@ -1766,12 +1766,12 @@
                 paidStudentsCount++;
 
                 if (teacher === 'Маша') {
-                    const share = Math.min(price, TEACHER_FIXED_RATE);
+                    const share = Math.min(price, TEACHER_RATES['Маша']);
                     mashaEarned += share;
                     mashaPaidCount++;
                     innaFromOthersEarned += Math.max(0, price - share);
                 } else if (teacher === 'Надя') {
-                    const share = Math.min(price, TEACHER_FIXED_RATE);
+                    const share = Math.min(price, TEACHER_RATES['Надя']);
                     nadiaEarned += share;
                     nadiaPaidCount++;
                     innaFromOthersEarned += Math.max(0, price - share);
@@ -1817,21 +1817,21 @@
             <div class="teacher-earn-card">
                 <div class="teacher-earn-top">
                     <span>👩‍🏫 Маша</span>
-                    <span class="teacher-pill">300 грн / дит.</span>
+                    <span class="teacher-pill">${TEACHER_RATES['Маша']} грн / дит.</span>
                 </div>
                 <div class="teacher-earn-amount">${formatMoney(mashaEarned)}</div>
                 <div class="teacher-earn-detail">
-                    Оплатили: <strong>${mashaPaidCount} учн.</strong> (× 300 грн)
+                    Оплатили: <strong>${mashaPaidCount} учн.</strong> (× ${TEACHER_RATES['Маша']} грн)
                 </div>
             </div>
             <div class="teacher-earn-card">
                 <div class="teacher-earn-top">
                     <span>👩‍🏫 Надя</span>
-                    <span class="teacher-pill">300 грн / дит.</span>
+                    <span class="teacher-pill">${TEACHER_RATES['Надя']} грн / дит.</span>
                 </div>
                 <div class="teacher-earn-amount">${formatMoney(nadiaEarned)}</div>
                 <div class="teacher-earn-detail">
-                    Оплатили: <strong>${nadiaPaidCount} учн.</strong> (× 300 грн)
+                    Оплатили: <strong>${nadiaPaidCount} учн.</strong> (× ${TEACHER_RATES['Надя']} грн)
                 </div>
             </div>
         `;
@@ -2051,11 +2051,8 @@
         event.target.value = '';
     }
 
-    // Ініціалізація при завантаженні сторінки
+    // Ініціалізація при завантаженні сторінки (завжди починається з екрана PIN-коду)
     setupPwaAssets();
-    if (sessionStorage.getItem(PIN_SESSION_KEY) === '1') {
-        unlockApp();
-    }
 </script>
 
 </body>
