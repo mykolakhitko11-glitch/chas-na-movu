@@ -712,7 +712,7 @@
 
         .finance-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
             gap: 16px;
             margin-bottom: 18px;
         }
@@ -734,11 +734,6 @@
             border-color: #fecaca;
         }
 
-        .finance-box.total-box {
-            background: #eff6ff;
-            border-color: #bfdbfe;
-        }
-
         .finance-label {
             font-size: 0.85rem;
             font-weight: 600;
@@ -747,40 +742,73 @@
         }
 
         .finance-value {
-            font-size: 1.6rem;
+            font-size: 1.65rem;
             font-weight: 800;
             color: var(--text);
         }
 
         .paid-box .finance-value { color: var(--success); }
         .debt-box .finance-value { color: var(--danger); }
-        .total-box .finance-value { color: var(--primary); }
 
         .finance-sub {
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             color: var(--muted);
             margin-top: 4px;
         }
 
-        .course-revenue-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            padding-top: 12px;
+        .teachers-earnings-title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 12px;
+            padding-top: 14px;
             border-top: 1px dashed var(--border);
         }
 
-        .course-rev-pill {
-            flex: 1;
-            min-width: 220px;
+        .teachers-earnings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px;
+        }
+
+        .teacher-earn-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .teacher-earn-card.inna-card {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+        }
+
+        .teacher-earn-top {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: #f8fafc;
-            border: 1px solid var(--border);
-            padding: 10px 14px;
-            border-radius: 8px;
-            font-size: 0.9rem;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text);
+        }
+
+        .teacher-earn-amount {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .teacher-earn-card:not(.inna-card) .teacher-earn-amount {
+            color: var(--success);
+        }
+
+        .teacher-earn-detail {
+            font-size: 0.8rem;
+            color: var(--muted);
+            line-height: 1.35;
         }
 
         .modal-backdrop {
@@ -1064,7 +1092,8 @@
             <span class="title-month-tag"><span class="current-month-inline"></span></span>
         </h2>
         <div class="finance-grid" id="financeSummaryCards"></div>
-        <div class="course-revenue-row" id="courseRevenueBreakdown"></div>
+        <div class="teachers-earnings-title">👩‍🏫 Розподіл заробітку за оплачені заняття (<span class="current-month-inline"></span>)</div>
+        <div class="teachers-earnings-grid" id="teachersEarningsGrid"></div>
     </div>
 
     <div class="card">
@@ -1176,6 +1205,7 @@
     // Налаштування PIN-коду та PWA
     const ACCESS_PIN = '050697';
     const PIN_SESSION_KEY = 'chas_na_movu_unlocked_v1';
+    const TEACHER_FIXED_RATE = 300; // Фіксована оплата Маші та Наді за 1 оплачену дитину в місяць
     let enteredPin = '';
     let syncTimer = null;
 
@@ -1703,7 +1733,6 @@
     }
 
     function renderFinance() {
-        let totalExpected = 0;
         let totalPaid = 0;
         let totalDebt = 0;
 
@@ -1711,32 +1740,45 @@
         let debtStudentsCount = 0;
         let freeStudentsCount = 0;
 
-        const courseTotals = {
-            'Англійська мова': { paid: 0, total: 0 },
-            'Польська мова': { paid: 0, total: 0 },
-            'Підготовка до школи': { paid: 0, total: 0 }
-        };
+        // Розрахунок заробітку викладачів
+        let mashaEarned = 0;
+        let mashaPaidCount = 0;
+
+        let nadiaEarned = 0;
+        let nadiaPaidCount = 0;
+
+        let innaOwnEarned = 0;
+        let innaOwnPaidCount = 0;
+        let innaFromOthersEarned = 0;
 
         students.forEach(s => {
             const status = getStudentPaymentStatus(s, selectedMonth);
-            const price = status === 'free' ? 0 : getStudentPrice(s);
-
             if (status === 'free') {
                 freeStudentsCount++;
                 return;
             }
 
-            totalExpected += price;
-
-            if (courseTotals[s.course]) {
-                courseTotals[s.course].total += price;
-            }
+            const price = getStudentPrice(s);
+            const teacher = getStudentTeacher(s);
 
             if (status === 'paid') {
                 totalPaid += price;
                 paidStudentsCount++;
-                if (courseTotals[s.course]) {
-                    courseTotals[s.course].paid += price;
+
+                if (teacher === 'Маша') {
+                    const share = Math.min(price, TEACHER_FIXED_RATE);
+                    mashaEarned += share;
+                    mashaPaidCount++;
+                    innaFromOthersEarned += Math.max(0, price - share);
+                } else if (teacher === 'Надя') {
+                    const share = Math.min(price, TEACHER_FIXED_RATE);
+                    nadiaEarned += share;
+                    nadiaPaidCount++;
+                    innaFromOthersEarned += Math.max(0, price - share);
+                } else {
+                    // Заняття Інни — вся сума йде Інні
+                    innaOwnEarned += price;
+                    innaOwnPaidCount++;
                 }
             } else {
                 totalDebt += price;
@@ -1745,37 +1787,52 @@
         });
 
         const payableStudents = students.length - freeStudentsCount;
+        const innaTotalEarned = innaOwnEarned + innaFromOthersEarned;
 
         document.getElementById('financeSummaryCards').innerHTML = `
             <div class="finance-box paid-box">
-                <div class="finance-label">✅ Зароблено (${formatMonthUkr(selectedMonth)})</div>
+                <div class="finance-label">✅ Оплатили (${formatMonthUkr(selectedMonth)})</div>
                 <div class="finance-value">${formatMoney(totalPaid)}</div>
-                <div class="finance-sub">Оплатили: ${paidStudentsCount} з ${payableStudents} учн.</div>
+                <div class="finance-sub">Оплатили: ${paidStudentsCount} з ${payableStudents} учн.${freeStudentsCount > 0 ? ` • Безкоштовно: ${freeStudentsCount}` : ''}</div>
             </div>
             <div class="finance-box debt-box">
-                <div class="finance-label">⏳ Очікується (${formatMonthUkr(selectedMonth)})</div>
+                <div class="finance-label">⏳ Ще не оплатили (${formatMonthUkr(selectedMonth)})</div>
                 <div class="finance-value">${formatMoney(totalDebt)}</div>
                 <div class="finance-sub">Не оплатили: ${debtStudentsCount} учн.</div>
             </div>
-            <div class="finance-box total-box">
-                <div class="finance-label">💼 Загальний план за місяць</div>
-                <div class="finance-value">${formatMoney(totalExpected)}</div>
-                <div class="finance-sub">Платних: ${payableStudents} учн.${freeStudentsCount > 0 ? ` • Безкоштовно: ${freeStudentsCount}` : ''}</div>
-            </div>
         `;
 
-        document.getElementById('courseRevenueBreakdown').innerHTML = `
-            <div class="course-rev-pill">
-                <span><span class="badge badge-en">Англійська</span></span>
-                <span><strong>${formatMoney(courseTotals['Англійська мова'].paid)}</strong> <span style="color:var(--muted); font-size:0.82rem;">/ ${formatMoney(courseTotals['Англійська мова'].total)}</span></span>
+        document.getElementById('teachersEarningsGrid').innerHTML = `
+            <div class="teacher-earn-card inna-card">
+                <div class="teacher-earn-top">
+                    <span>👩‍🏫 Інна</span>
+                    <span class="badge badge-en">Власні + залишок</span>
+                </div>
+                <div class="teacher-earn-amount">${formatMoney(innaTotalEarned)}</div>
+                <div class="teacher-earn-detail">
+                    Свої учні (${innaOwnPaidCount}): <strong>${formatMoney(innaOwnEarned)}</strong><br>
+                    З учнів Маші та Наді: <strong>${formatMoney(innaFromOthersEarned)}</strong>
+                </div>
             </div>
-            <div class="course-rev-pill">
-                <span><span class="badge badge-pl">Польська</span></span>
-                <span><strong>${formatMoney(courseTotals['Польська мова'].paid)}</strong> <span style="color:var(--muted); font-size:0.82rem;">/ ${formatMoney(courseTotals['Польська мова'].total)}</span></span>
+            <div class="teacher-earn-card">
+                <div class="teacher-earn-top">
+                    <span>👩‍🏫 Маша</span>
+                    <span class="teacher-pill">300 грн / дит.</span>
+                </div>
+                <div class="teacher-earn-amount">${formatMoney(mashaEarned)}</div>
+                <div class="teacher-earn-detail">
+                    Оплатили: <strong>${mashaPaidCount} учн.</strong> (× 300 грн)
+                </div>
             </div>
-            <div class="course-rev-pill">
-                <span><span class="badge badge-prep">Підготовка до школи</span></span>
-                <span><strong>${formatMoney(courseTotals['Підготовка до школи'].paid)}</strong> <span style="color:var(--muted); font-size:0.82rem;">/ ${formatMoney(courseTotals['Підготовка до школи'].total)}</span></span>
+            <div class="teacher-earn-card">
+                <div class="teacher-earn-top">
+                    <span>👩‍🏫 Надя</span>
+                    <span class="teacher-pill">300 грн / дит.</span>
+                </div>
+                <div class="teacher-earn-amount">${formatMoney(nadiaEarned)}</div>
+                <div class="teacher-earn-detail">
+                    Оплатили: <strong>${nadiaPaidCount} учн.</strong> (× 300 грн)
+                </div>
             </div>
         `;
     }
