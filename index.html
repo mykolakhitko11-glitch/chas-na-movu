@@ -17,7 +17,6 @@
     <link rel="manifest" id="pwaManifest">
 
     <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
             --primary: #2563eb;
@@ -784,39 +783,6 @@
             font-size: 0.9rem;
         }
 
-        .chart-section {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: center;
-            gap: 32px;
-            padding: 10px 0;
-        }
-
-        .chart-wrapper {
-            position: relative;
-            width: 260px;
-            height: 260px;
-        }
-
-        .chart-summary {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            min-width: 240px;
-        }
-
-        .summary-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 14px;
-            border-radius: 8px;
-            background: #f8fafc;
-            border: 1px solid var(--border);
-            font-size: 0.95rem;
-        }
-
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -1102,16 +1068,6 @@
     </div>
 
     <div class="card">
-        <h2>📊 Розподіл учнів за курсами</h2>
-        <div class="chart-section">
-            <div class="chart-wrapper">
-                <canvas id="coursesChart"></canvas>
-            </div>
-            <div class="chart-summary" id="chartSummary"></div>
-        </div>
-    </div>
-
-    <div class="card">
         <h2>📁 Експорт та резервне копіювання</h2>
         <div class="bottom-actions">
             <button class="btn btn-excel" onclick="exportToExcel()">📊 Завантажити в Excel (<span class="current-month-inline"></span>)</button>
@@ -1367,7 +1323,6 @@
     let selectedMonth = INITIAL_MONTH_KEY;
 
     let students = [];
-    let coursesChartInstance = null;
     let isSaving = false;
 
     function formatMonthUkr(monthKey) {
@@ -1825,75 +1780,6 @@
         `;
     }
 
-    function renderChart() {
-        const enCount = students.filter(s => s.course === 'Англійська мова').length;
-        const plCount = students.filter(s => s.course === 'Польська мова').length;
-        const prepCount = students.filter(s => s.course === 'Підготовка до школи').length;
-        const total = students.length;
-
-        const pct = (val) => total > 0 ? Math.round((val / total) * 100) : 0;
-
-        document.getElementById('chartSummary').innerHTML = `
-            <div class="summary-item">
-                <span><span class="badge badge-en">Англійська мова</span></span>
-                <strong>${enCount} учн. (${pct(enCount)}%)</strong>
-            </div>
-            <div class="summary-item">
-                <span><span class="badge badge-pl">Польська мова</span></span>
-                <strong>${plCount} учн. (${pct(plCount)}%)</strong>
-            </div>
-            <div class="summary-item">
-                <span><span class="badge badge-prep">Підготовка до школи</span></span>
-                <strong>${prepCount} учн. (${pct(prepCount)}%)</strong>
-            </div>
-            <div class="summary-item" style="background: #eef2ff; border-color: #c7d2fe;">
-                <strong>Загальна кількість учнів:</strong>
-                <strong style="color: var(--primary); font-size: 1.05rem;">${total}</strong>
-            </div>
-        `;
-
-        const ctx = document.getElementById('coursesChart').getContext('2d');
-        const chartData = total > 0 ? [enCount, plCount, prepCount] : [1, 1, 1];
-        const chartColors = total > 0
-            ? ['#3b82f6', '#ec4899', '#f59e0b']
-            : ['#e2e8f0', '#cbd5e1', '#94a3b8'];
-
-        if (coursesChartInstance) {
-            coursesChartInstance.destroy();
-        }
-
-        coursesChartInstance = new Chart(ctx, {
-            type: 'pie',
-            data: {
-                labels: ['Англійська мова', 'Польська мова', 'Підготовка до школи'],
-                datasets: [{
-                    data: chartData,
-                    backgroundColor: chartColors,
-                    borderWidth: 2,
-                    borderColor: '#ffffff'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    },
-                    tooltip: {
-                        enabled: total > 0,
-                        callbacks: {
-                            label: function(context) {
-                                const val = context.raw;
-                                return ` ${context.label}: ${val} учн. (${pct(val)}%)`;
-                            }
-                        }
-                    }
-                }
-            }
-        });
-    }
-
     function renderTable(filteredStudents) {
         const tbody = document.getElementById('studentsTableBody');
         tbody.innerHTML = '';
@@ -2017,7 +1903,6 @@
         renderSchedule(filtered);
         renderStats(filtered);
         renderFinance();
-        renderChart();
     }
 
     function escapeHtml(text) {
