@@ -248,11 +248,24 @@
         .month-switcher {
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 8px;
             background: #eff6ff;
             border: 1px solid #bfdbfe;
-            padding: 8px 12px;
+            padding: 8px 10px;
             border-radius: 10px;
+            max-width: 100%;
+        }
+
+        @media (max-width: 640px) {
+            .month-switcher {
+                width: 100%;
+            }
+            .month-input {
+                flex: 1;
+                min-width: 0;
+                text-align: center;
+            }
         }
 
         .month-nav-btn {
@@ -261,6 +274,7 @@
             color: var(--primary);
             width: 34px;
             height: 34px;
+            flex-shrink: 0;
             border-radius: 8px;
             font-weight: 700;
             font-size: 1rem;
@@ -285,14 +299,6 @@
             padding: 6px 10px;
             border-radius: 8px;
             cursor: pointer;
-        }
-
-        .month-badge-label {
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: var(--primary);
-            padding: 0 4px;
-            white-space: nowrap;
         }
 
         .bottom-actions {
@@ -922,7 +928,6 @@
             <button type="button" class="month-nav-btn" onclick="changeMonth(-1)" title="Попередній місяць">◀</button>
             <input type="month" id="selectedMonthInput" class="month-input" onchange="onMonthInputChange()">
             <button type="button" class="month-nav-btn" onclick="changeMonth(1)" title="Наступний місяць">▶</button>
-            <span class="month-badge-label" id="monthLabelText"></span>
         </div>
     </header>
 
@@ -1369,7 +1374,6 @@
             input.value = selectedMonth;
         }
         const humanLabel = formatMonthUkr(selectedMonth);
-        document.getElementById('monthLabelText').textContent = humanLabel;
         document.querySelectorAll('.current-month-inline').forEach(el => {
             el.textContent = humanLabel;
         });
