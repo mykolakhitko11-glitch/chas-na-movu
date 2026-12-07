@@ -1810,14 +1810,55 @@
         });
     }
 
+    // Генерація фірмової PNG-іконки 512x512 для робочого столу iOS / Android
     function setupPwaAssets() {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-            <rect width="512" height="512" rx="110" fill="#2563eb"/>
-            <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Jura, Arial, sans-serif" font-weight="bold" font-size="185">ЧМ</text>
-        </svg>`;
-        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
-        document.getElementById('appleTouchIcon').setAttribute('href', iconUrl);
-        document.getElementById('favIcon').setAttribute('href', iconUrl);
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        // Градієнтний фон
+        const grad = ctx.createLinearGradient(0, 0, 512, 512);
+        grad.addColorStop(0, '#1e3a8a');
+        grad.addColorStop(1, '#2563eb');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Внутрішня тонка рамка
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(24, 24, 464, 464);
+
+        // Верхній напис "ЧАС НА"
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 74px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('ЧАС НА', 256, 175);
+
+        // Акцентна жовто-помаранчева плашка під "МОВУ"
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        if (ctx.roundRect) {
+            ctx.roundRect(106, 228, 300, 92, 20);
+        } else {
+            ctx.rect(106, 228, 300, 92);
+        }
+        ctx.fill();
+
+        // Напис "МОВУ"
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 76px Arial, sans-serif';
+        ctx.fillText('МОВУ', 256, 277);
+
+        // Нижній підпис
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.font = 'bold 26px Arial, sans-serif';
+        ctx.fillText('ОБЛІК • ФІНАНСИ • ГРАФІК', 256, 385);
+
+        const pngDataUrl = canvas.toDataURL('image/png');
+        document.getElementById('appleTouchIcon').setAttribute('href', pngDataUrl);
+        document.getElementById('favIcon').setAttribute('href', pngDataUrl);
 
         const manifestObj = {
             name: 'Час на мову — Облік учнів',
@@ -1828,15 +1869,22 @@
             theme_color: '#2563eb',
             icons: [
                 {
-                    src: iconUrl,
+                    src: pngDataUrl,
                     sizes: '512x512',
-                    type: 'image/svg+xml',
-                    purpose: 'any maskable'
+                    type: 'image/png',
+                    purpose: 'any'
                 }
             ]
         };
-        const manifestUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
-        document.getElementById('pwaManifest').setAttribute('href', manifestUrl);
+
+        try {
+            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+            const manifestUrl = URL.createObjectURL(manifestBlob);
+            document.getElementById('pwaManifest').setAttribute('href', manifestUrl);
+        } catch (e) {
+            const manifestUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+            document.getElementById('pwaManifest').setAttribute('href', manifestUrl);
+        }
     }
 
     function updatePinDots(isError = false) {
