@@ -859,7 +859,7 @@
         }
 
         /* =========================================================
-           ОНОВЛЕНИЙ СУЧАСНИЙ ДИЗАЙН РОЗКЛАДУ
+           СУЧАСНИЙ ДИЗАЙН РОЗКЛАДУ
         ========================================================= */
         .schedule-toolbar {
             display: flex;
@@ -1429,7 +1429,7 @@
     <section id="studentsSection" class="section-panel active">
         <div class="card">
             <h2>
-                <span>📋 Список учнів</span>
+                <span>📋 Список учнів (за алфавітом)</span>
                 <span class="title-month-tag">Оплати за: <span class="current-month-inline"></span></span>
             </h2>
 
@@ -1912,6 +1912,12 @@
 
     let students = [];
     let isSaving = false;
+
+    function sortStudentsAlphabetically(list) {
+        return [...list].sort((a, b) =>
+            (a.name || '').trim().localeCompare((b.name || '').trim(), 'uk', { sensitivity: 'base' })
+        );
+    }
 
     function formatMonthUkr(monthKey) {
         if (!monthKey || !monthKey.includes('-')) return monthKey;
@@ -2486,7 +2492,8 @@
             return;
         }
 
-        const sorted = [...filteredStudents].sort((a, b) => a.time.localeCompare(b.time));
+        // Сортування за українським алфавітом (А -> Я)
+        const sorted = sortStudentsAlphabetically(filteredStudents);
         const searchActive = document.getElementById('searchInput').value.trim().length > 0;
         const shouldCollapse = !searchActive && !isListExpanded && sorted.length > INITIAL_VISIBLE_LIMIT;
         const visibleStudents = shouldCollapse ? sorted.slice(0, INITIAL_VISIBLE_LIMIT) : sorted;
@@ -2564,7 +2571,7 @@
     }
 
     // =========================================================
-    // ЛОГІКА ОНОВЛЕНОГО РОЗКЛАДУ
+    // ЛОГІКА РОЗКЛАДУ
     // =========================================================
     function setScheduleDay(dayCode) {
         activeScheduleDay = dayCode;
@@ -2668,7 +2675,7 @@
                 const sortedTimes = Object.keys(byTime).sort();
 
                 sortedTimes.forEach(time => {
-                    const group = byTime[time];
+                    const group = sortStudentsAlphabetically(byTime[time]);
                     contentHtml += `
                         <div class="time-slot-card">
                             <div class="time-slot-header">
@@ -2753,7 +2760,7 @@
             return;
         }
 
-        const sorted = [...students].sort((a, b) => a.time.localeCompare(b.time));
+        const sorted = sortStudentsAlphabetically(students);
         const monthName = formatMonthUkr(selectedMonth);
 
         const rows = sorted.map((s, index) => {
