@@ -455,11 +455,86 @@
             cursor: pointer;
         }
 
+        /* Швидкі вкладки (чипси) для списку учнів */
+        .quick-tabs-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .quick-tabs-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .quick-tab {
+            padding: 7px 13px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--text);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            user-select: none;
+        }
+
+        .quick-tab:hover {
+            background: #eef2ff;
+            border-color: #c7d2fe;
+        }
+
+        .quick-tab.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+
+        .quick-tab.pay-tab.active-unpaid {
+            background: var(--danger);
+            color: #ffffff;
+            border-color: var(--danger);
+        }
+
+        .quick-tab.pay-tab.active-paid {
+            background: var(--success);
+            color: #ffffff;
+            border-color: var(--success);
+        }
+
+        .quick-tab.pay-tab.active-free {
+            background: var(--free);
+            color: #ffffff;
+            border-color: var(--free);
+        }
+
+        .tab-count {
+            font-size: 0.76rem;
+            padding: 1px 6px;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.08);
+        }
+
+        .quick-tab.active .tab-count,
+        .quick-tab.active-unpaid .tab-count,
+        .quick-tab.active-paid .tab-count,
+        .quick-tab.active-free .tab-count {
+            background: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+        }
+
         .filters-bar {
             display: flex;
             flex-wrap: wrap;
             gap: 12px;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             align-items: center;
             justify-content: space-between;
         }
@@ -468,13 +543,19 @@
             display: flex;
             flex-wrap: wrap;
             gap: 10px;
+            flex: 1;
+        }
+
+        .filter-controls input[type="text"] {
+            min-width: 210px;
+            flex: 1;
         }
 
         .stats {
             display: flex;
             flex-wrap: wrap;
             gap: 12px;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             font-weight: 600;
         }
 
@@ -513,6 +594,125 @@
             display: flex;
             gap: 6px;
             align-items: center;
+        }
+
+        /* Мобільні компактні картки учнів */
+        .mobile-students-list {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .student-mobile-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            background: #ffffff;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .student-mobile-card.status-paid {
+            border-left: 4px solid var(--success);
+        }
+
+        .student-mobile-card.status-unpaid {
+            border-left: 4px solid var(--danger);
+        }
+
+        .student-mobile-card.status-free {
+            border-left: 4px solid var(--free);
+        }
+
+        .smc-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .smc-name {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.25;
+        }
+
+        .smc-price {
+            font-weight: 800;
+            font-size: 0.92rem;
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        .smc-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .smc-schedule {
+            font-size: 0.84rem;
+            color: var(--muted);
+        }
+
+        .smc-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border);
+        }
+
+        .smc-bottom .pay-toggle {
+            flex: 1;
+            text-align: center;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 768px) {
+            .table-responsive {
+                display: none;
+            }
+            .mobile-students-list {
+                display: flex;
+            }
+            .filter-controls {
+                width: 100%;
+            }
+            .filter-controls input[type="text"],
+            .filter-controls select {
+                width: 100%;
+            }
+        }
+
+        .expand-list-bar {
+            margin-top: 14px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .btn-expand-list {
+            width: 100%;
+            max-width: 380px;
+            padding: 11px 16px;
+            background: #eff6ff;
+            color: var(--primary);
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .btn-expand-list:hover {
+            background: #dbeafe;
         }
 
         .badge {
@@ -1020,10 +1220,17 @@
             <span>📋 Список учнів</span>
             <span class="title-month-tag">Оплати за: <span class="current-month-inline"></span></span>
         </h2>
+
+        <!-- Швидкі кнопки-вкладки для викладачів та статусів оплат -->
+        <div class="quick-tabs-wrapper">
+            <div class="quick-tabs-row" id="teacherQuickTabs"></div>
+            <div class="quick-tabs-row" id="paymentQuickTabs"></div>
+        </div>
+
         <div class="filters-bar">
             <div class="filter-controls">
-                <input type="text" id="searchInput" placeholder="🔍 Пошук за ім'ям..." oninput="renderAll()">
-                <select id="filterGrade" onchange="renderAll()">
+                <input type="text" id="searchInput" placeholder="🔍 Пошук за ім'ям..." oninput="onFilterChanged()">
+                <select id="filterGrade" onchange="onFilterChanged()">
                     <option value="all">Усі класи</option>
                     <option value="Дошкільнята">Дошкільнята</option>
                     <option value="1 клас">1 клас</option>
@@ -1039,28 +1246,17 @@
                     <option value="11 клас">11 клас</option>
                     <option value="Дорослий">Дорослий</option>
                 </select>
-                <select id="filterTeacher" onchange="renderAll()">
-                    <option value="all">Усі викладачі</option>
-                    <option value="Інна">Інна</option>
-                    <option value="Маша">Маша</option>
-                    <option value="Надя">Надя</option>
-                </select>
-                <select id="filterCourse" onchange="renderAll()">
+                <select id="filterCourse" onchange="onFilterChanged()">
                     <option value="all">Усі курси</option>
                     <option value="Англійська мова">Англійська мова</option>
                     <option value="Польська мова">Польська мова</option>
                     <option value="Підготовка до школи">Підготовка до школи</option>
                 </select>
-                <select id="filterPayment" onchange="renderAll()">
-                    <option value="all">Усі оплати</option>
-                    <option value="paid">Лише оплачені</option>
-                    <option value="unpaid">Боржники (не оплачено)</option>
-                    <option value="free">Безкоштовно</option>
-                </select>
             </div>
             <div class="stats" id="statsDisplay"></div>
         </div>
 
+        <!-- Таблиця для ПК -->
         <div class="table-responsive">
             <table>
                 <thead>
@@ -1077,6 +1273,14 @@
                 </thead>
                 <tbody id="studentsTableBody"></tbody>
             </table>
+        </div>
+
+        <!-- Компактні картки для телефону -->
+        <div class="mobile-students-list" id="mobileStudentsList"></div>
+
+        <!-- Кнопка згортання/розгортання довгого списку -->
+        <div class="expand-list-bar" id="expandListBar" style="display:none;">
+            <button type="button" class="btn-expand-list" id="expandListBtn" onclick="toggleShowAllStudents()"></button>
         </div>
     </div>
 
@@ -1207,14 +1411,19 @@
 </div>
 
 <script>
-    // Налаштування PIN-коду та PWA
+    // Налаштування PIN-коду та ставок
     const ACCESS_PIN = '050697';
     const TEACHER_RATES = {
         'Маша': 400, // Фіксована оплата Маші за 1 оплачену дитину в місяць
         'Надя': 250  // Фіксована оплата Наді за 1 оплачену дитину в місяць
     };
+    const INITIAL_VISIBLE_LIMIT = 10;
+
     let enteredPin = '';
     let syncTimer = null;
+    let activeTeacherTab = 'all';
+    let activePaymentTab = 'all';
+    let isListExpanded = false;
 
     function setupPwaAssets() {
         const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -1717,20 +1926,84 @@
         return '❌ Не оплачено';
     }
 
+    function setTeacherTab(teacherVal) {
+        activeTeacherTab = teacherVal;
+        isListExpanded = false;
+        renderAll();
+    }
+
+    function setPaymentTab(payVal) {
+        activePaymentTab = payVal;
+        isListExpanded = false;
+        renderAll();
+    }
+
+    function onFilterChanged() {
+        isListExpanded = false;
+        renderAll();
+    }
+
+    function toggleShowAllStudents() {
+        isListExpanded = !isListExpanded;
+        const filtered = getFilteredStudents();
+        renderStudentsListAndCards(filtered);
+    }
+
+    function renderQuickTabs() {
+        const teachers = [
+            { id: 'all', label: 'Усі викладачі', count: students.length },
+            { id: 'Інна', label: '👩‍🏫 Інна', count: students.filter(s => s.teacher === 'Інна').length },
+            { id: 'Маша', label: '👩‍🏫 Маша', count: students.filter(s => s.teacher === 'Маша').length },
+            { id: 'Надя', label: '👩‍🏫 Надя', count: students.filter(s => s.teacher === 'Надя').length }
+        ];
+
+        document.getElementById('teacherQuickTabs').innerHTML = teachers.map(t => `
+            <button type="button"
+                class="quick-tab ${activeTeacherTab === t.id ? 'active' : ''}"
+                onclick="setTeacherTab('${t.id}')">
+                <span>${t.label}</span>
+                <span class="tab-count">${t.count}</span>
+            </button>
+        `).join('');
+
+        // Лічильники оплат по обраному викладачу
+        const baseByTeacher = activeTeacherTab === 'all'
+            ? students
+            : students.filter(s => s.teacher === activeTeacherTab);
+
+        const unpaidCnt = baseByTeacher.filter(s => getStudentPaymentStatus(s, selectedMonth) === 'unpaid').length;
+        const paidCnt = baseByTeacher.filter(s => getStudentPaymentStatus(s, selectedMonth) === 'paid').length;
+        const freeCnt = baseByTeacher.filter(s => getStudentPaymentStatus(s, selectedMonth) === 'free').length;
+
+        const payTabs = [
+            { id: 'all', label: 'Усі статуси', count: baseByTeacher.length, activeClass: 'active' },
+            { id: 'unpaid', label: '❌ Боржники', count: unpaidCnt, activeClass: 'active-unpaid' },
+            { id: 'paid', label: '✅ Оплачені', count: paidCnt, activeClass: 'active-paid' },
+            { id: 'free', label: '🎁 Безкоштовно', count: freeCnt, activeClass: 'active-free' }
+        ];
+
+        document.getElementById('paymentQuickTabs').innerHTML = payTabs.map(p => `
+            <button type="button"
+                class="quick-tab pay-tab ${activePaymentTab === p.id ? p.activeClass : ''}"
+                onclick="setPaymentTab('${p.id}')">
+                <span>${p.label}</span>
+                <span class="tab-count">${p.count}</span>
+            </button>
+        `).join('');
+    }
+
     function getFilteredStudents() {
-        const search = document.getElementById('searchInput').value.toLowerCase();
+        const search = document.getElementById('searchInput').value.toLowerCase().trim();
         const gradeFilter = document.getElementById('filterGrade').value;
-        const teacherFilter = document.getElementById('filterTeacher').value;
         const courseFilter = document.getElementById('filterCourse').value;
-        const paymentFilter = document.getElementById('filterPayment').value;
 
         return students.filter(s => {
             const status = getStudentPaymentStatus(s, selectedMonth);
             const matchName = s.name.toLowerCase().includes(search);
             const matchGrade = gradeFilter === 'all' || s.grade === gradeFilter;
-            const matchTeacher = teacherFilter === 'all' || s.teacher === teacherFilter;
+            const matchTeacher = activeTeacherTab === 'all' || s.teacher === activeTeacherTab;
             const matchCourse = courseFilter === 'all' || s.course === courseFilter;
-            const matchPay = paymentFilter === 'all' || status === paymentFilter;
+            const matchPay = activePaymentTab === 'all' || status === activePaymentTab;
 
             return matchName && matchGrade && matchTeacher && matchCourse && matchPay;
         });
@@ -1841,24 +2114,36 @@
         `;
     }
 
-    function renderTable(filteredStudents) {
+    function renderStudentsListAndCards(filteredStudents) {
         const tbody = document.getElementById('studentsTableBody');
+        const mobileList = document.getElementById('mobileStudentsList');
+        const expandBar = document.getElementById('expandListBar');
+        const expandBtn = document.getElementById('expandListBtn');
+
         tbody.innerHTML = '';
+        mobileList.innerHTML = '';
 
         if (filteredStudents.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color: var(--muted); padding: 24px;">Учнів не знайдено. Додайте першого учня у формі вище.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color: var(--muted); padding: 24px;">Учнів не знайдено. Змініть фільтр або додайте учня у формі вище.</td></tr>`;
+            mobileList.innerHTML = `<div style="text-align:center; color: var(--muted); padding: 20px; background:#f8fafc; border-radius:10px;">Учнів не знайдено</div>`;
+            expandBar.style.display = 'none';
             return;
         }
 
         const sorted = [...filteredStudents].sort((a, b) => a.time.localeCompare(b.time));
+        const searchActive = document.getElementById('searchInput').value.trim().length > 0;
+        const shouldCollapse = !searchActive && !isListExpanded && sorted.length > INITIAL_VISIBLE_LIMIT;
+        const visibleStudents = shouldCollapse ? sorted.slice(0, INITIAL_VISIBLE_LIMIT) : sorted;
 
-        sorted.forEach(s => {
+        visibleStudents.forEach(s => {
             const status = getStudentPaymentStatus(s, selectedMonth);
             const price = status === 'free' ? 0 : getStudentPrice(s);
             const grade = getStudentGrade(s);
             const teacher = getStudentTeacher(s);
             const daysList = Array.isArray(s.days) ? s.days.join(', ') : '';
             const priceDisplay = status === 'free' ? '0 грн (безкошт.)' : formatMoney(price);
+
+            // Рядок таблиці для ПК
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td><strong>${escapeHtml(s.name)}</strong></td>
@@ -1880,7 +2165,46 @@
                 </td>
             `;
             tbody.appendChild(tr);
+
+            // Компактна картка для телефону
+            const card = document.createElement('div');
+            card.className = `student-mobile-card status-${status}`;
+            card.innerHTML = `
+                <div class="smc-top">
+                    <div class="smc-name">${escapeHtml(s.name)}</div>
+                    <div class="smc-price">${priceDisplay}</div>
+                </div>
+                <div class="smc-meta">
+                    <span class="teacher-pill">👩‍🏫 ${escapeHtml(teacher)}</span>
+                    <span class="grade-pill">${escapeHtml(grade)}</span>
+                    ${getCourseBadge(s.course)}
+                </div>
+                <div class="smc-schedule">
+                    📅 <strong>${daysList}</strong> о <strong>${s.time}</strong>
+                </div>
+                <div class="smc-bottom">
+                    <button class="pay-toggle ${status}" onclick="togglePayment(${s.id})">
+                        ${getPaymentButtonText(status)}
+                    </button>
+                    <button class="btn btn-edit" onclick="openEditModal(${s.id})" title="Редагувати">✏️</button>
+                    <button class="btn btn-danger" onclick="deleteStudent(${s.id})" title="Видалити">🗑️</button>
+                </div>
+            `;
+            mobileList.appendChild(card);
         });
+
+        // Керування кнопкою розгортання списку
+        if (!searchActive && sorted.length > INITIAL_VISIBLE_LIMIT) {
+            expandBar.style.display = 'flex';
+            if (isListExpanded) {
+                expandBtn.textContent = `🔼 Згорнути список (показати перших ${INITIAL_VISIBLE_LIMIT})`;
+            } else {
+                const hiddenCount = sorted.length - INITIAL_VISIBLE_LIMIT;
+                expandBtn.textContent = `🔽 Показати всіх учнів (ще ${hiddenCount})`;
+            }
+        } else {
+            expandBar.style.display = 'none';
+        }
     }
 
     function renderSchedule(filteredStudents) {
@@ -1951,7 +2275,7 @@
         const unpaidCount = filteredStudents.filter(s => getStudentPaymentStatus(s, selectedMonth) === 'unpaid').length;
         const freeCount = filteredStudents.filter(s => getStudentPaymentStatus(s, selectedMonth) === 'free').length;
         document.getElementById('statsDisplay').innerHTML = `
-            <span>Всього: ${filteredStudents.length}</span>
+            <span>Показано: ${filteredStudents.length}</span>
             <span class="stat-paid">Оплачено: ${paidCount}</span>
             <span class="stat-unpaid">Не оплачено: ${unpaidCount}</span>
             <span class="stat-free">Безкоштовно: ${freeCount}</span>
@@ -1959,8 +2283,9 @@
     }
 
     function renderAll() {
+        renderQuickTabs();
         const filtered = getFilteredStudents();
-        renderTable(filtered);
+        renderStudentsListAndCards(filtered);
         renderSchedule(filtered);
         renderStats(filtered);
         renderFinance();
