@@ -187,16 +187,16 @@
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 24px;
+            margin-bottom: 14px;
             gap: 15px;
             background: var(--card);
-            padding: 20px;
+            padding: 18px 20px;
             border-radius: 12px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.08);
         }
 
         header h1 {
-            font-size: 1.45rem;
+            font-size: 1.4rem;
             color: var(--primary);
         }
 
@@ -299,6 +299,77 @@
             padding: 6px 10px;
             border-radius: 8px;
             cursor: pointer;
+        }
+
+        /* Верхня панель перемикання розділів */
+        .section-nav {
+            position: sticky;
+            top: 8px;
+            z-index: 90;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: var(--card);
+            padding: 10px;
+            margin-bottom: 18px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+            border: 1px solid var(--border);
+        }
+
+        .section-nav-btn {
+            flex: 1 1 auto;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--text);
+            border-radius: 9px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .section-nav-btn:hover {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+            color: var(--primary);
+        }
+
+        .section-nav-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+        }
+
+        .section-panel {
+            display: none;
+        }
+
+        .section-panel.active {
+            display: block;
+        }
+
+        @media (max-width: 640px) {
+            .section-nav {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 7px;
+                padding: 8px;
+            }
+            .section-nav-btn {
+                padding: 9px 8px;
+                font-size: 0.84rem;
+            }
+            .section-nav-btn:last-child {
+                grid-column: span 2;
+            }
         }
 
         .bottom-actions {
@@ -1131,20 +1202,46 @@
         </div>
     </header>
 
-    <div class="card">
-        <h2>➕ Додати учня</h2>
-        <form id="studentForm" onsubmit="addStudent(event)">
-            <div class="form-grid">
-                <div class="form-group">
-                    <label for="studentName">Ім'я та прізвище учня *</label>
-                    <input type="text" id="studentName" placeholder="Напр.: Олена Ковальчук" required>
-                </div>
+    <!-- Верхнє меню розділів -->
+    <nav class="section-nav" aria-label="Навігація розділами">
+        <button type="button" class="section-nav-btn active" data-section="studentsSection" onclick="switchSection('studentsSection')">
+            📋 Список учнів
+        </button>
+        <button type="button" class="section-nav-btn" data-section="addSection" onclick="switchSection('addSection')">
+            ➕ Додати учня
+        </button>
+        <button type="button" class="section-nav-btn" data-section="scheduleSection" onclick="switchSection('scheduleSection')">
+            🕒 Графік занять
+        </button>
+        <button type="button" class="section-nav-btn" data-section="financeSection" onclick="switchSection('financeSection')">
+            💰 Фінанси
+        </button>
+        <button type="button" class="section-nav-btn" data-section="exportSection" onclick="switchSection('exportSection')">
+            📁 Експорт / Копія
+        </button>
+    </nav>
 
-                <div class="form-group">
-                    <label for="studentGrade">Клас *</label>
-                    <select id="studentGrade" required>
+    <!-- Розділ: Список учнів -->
+    <section id="studentsSection" class="section-panel active">
+        <div class="card">
+            <h2>
+                <span>📋 Список учнів</span>
+                <span class="title-month-tag">Оплати за: <span class="current-month-inline"></span></span>
+            </h2>
+
+            <!-- Швидкі кнопки-вкладки для викладачів та статусів оплат -->
+            <div class="quick-tabs-wrapper">
+                <div class="quick-tabs-row" id="teacherQuickTabs"></div>
+                <div class="quick-tabs-row" id="paymentQuickTabs"></div>
+            </div>
+
+            <div class="filters-bar">
+                <div class="filter-controls">
+                    <input type="text" id="searchInput" placeholder="🔍 Пошук за ім'ям..." oninput="onFilterChanged()">
+                    <select id="filterGrade" onchange="onFilterChanged()">
+                        <option value="all">Усі класи</option>
                         <option value="Дошкільнята">Дошкільнята</option>
-                        <option value="1 клас" selected>1 клас</option>
+                        <option value="1 клас">1 клас</option>
                         <option value="2 клас">2 клас</option>
                         <option value="3 клас">3 клас</option>
                         <option value="4 клас">4 клас</option>
@@ -1157,165 +1254,173 @@
                         <option value="11 клас">11 клас</option>
                         <option value="Дорослий">Дорослий</option>
                     </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="teacher">Викладач *</label>
-                    <select id="teacher" required>
-                        <option value="Інна">Інна</option>
-                        <option value="Маша">Маша</option>
-                        <option value="Надя">Надя</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="course">Курс *</label>
-                    <select id="course" onchange="updateDefaultPrice()" required>
+                    <select id="filterCourse" onchange="onFilterChanged()">
+                        <option value="all">Усі курси</option>
                         <option value="Англійська мова">Англійська мова</option>
                         <option value="Польська мова">Польська мова</option>
                         <option value="Підготовка до школи">Підготовка до школи</option>
                     </select>
                 </div>
-
-                <div class="form-group">
-                    <label for="coursePrice">Вартість (грн/міс) *</label>
-                    <input type="number" id="coursePrice" value="1600" min="0" step="50" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="studyTime">Час навчання *</label>
-                    <input type="time" id="studyTime" value="15:00" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="paidStatus">Оплата (<span class="current-month-inline"></span>)</label>
-                    <select id="paidStatus" onchange="onAddStatusChange()">
-                        <option value="paid">✅ Оплачено</option>
-                        <option value="unpaid" selected>❌ Не оплачено</option>
-                        <option value="free">🎁 Безкоштовно</option>
-                    </select>
-                </div>
+                <div class="stats" id="statsDisplay"></div>
             </div>
 
-            <div class="form-group" style="margin-top: 16px;">
-                <label>Дні навчання (оберіть один або декілька) *</label>
-                <div class="days-selector" id="daysCheckboxes">
-                    <label class="day-chip"><input type="checkbox" value="Пн"> Понеділок</label>
-                    <label class="day-chip"><input type="checkbox" value="Вт"> Вівторок</label>
-                    <label class="day-chip"><input type="checkbox" value="Ср"> Середа</label>
-                    <label class="day-chip"><input type="checkbox" value="Чт"> Четвер</label>
-                    <label class="day-chip"><input type="checkbox" value="Пт"> П'ятниця</label>
-                    <label class="day-chip"><input type="checkbox" value="Сб"> Субота</label>
+            <!-- Таблиця для ПК -->
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Учень</th>
+                            <th>Клас</th>
+                            <th>Викладач</th>
+                            <th>Курс</th>
+                            <th>Вартість</th>
+                            <th>Дні та час</th>
+                            <th>Оплата за <span class="current-month-inline"></span></th>
+                            <th>Дії</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentsTableBody"></tbody>
+                </table>
+            </div>
+
+            <!-- Компактні картки для телефону -->
+            <div class="mobile-students-list" id="mobileStudentsList"></div>
+
+            <!-- Кнопка згортання/розгортання довгого списку -->
+            <div class="expand-list-bar" id="expandListBar" style="display:none;">
+                <button type="button" class="btn-expand-list" id="expandListBtn" onclick="toggleShowAllStudents()"></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Розділ: Додати учня -->
+    <section id="addSection" class="section-panel">
+        <div class="card">
+            <h2>➕ Додати учня</h2>
+            <form id="studentForm" onsubmit="addStudent(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="studentName">Ім'я та прізвище учня *</label>
+                        <input type="text" id="studentName" placeholder="Напр.: Олена Ковальчук" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentGrade">Клас *</label>
+                        <select id="studentGrade" required>
+                            <option value="Дошкільнята">Дошкільнята</option>
+                            <option value="1 клас" selected>1 клас</option>
+                            <option value="2 клас">2 клас</option>
+                            <option value="3 клас">3 клас</option>
+                            <option value="4 клас">4 клас</option>
+                            <option value="5 клас">5 клас</option>
+                            <option value="6 клас">6 клас</option>
+                            <option value="7 клас">7 клас</option>
+                            <option value="8 клас">8 клас</option>
+                            <option value="9 клас">9 клас</option>
+                            <option value="10 клас">10 клас</option>
+                            <option value="11 клас">11 клас</option>
+                            <option value="Дорослий">Дорослий</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="teacher">Викладач *</label>
+                        <select id="teacher" required>
+                            <option value="Інна">Інна</option>
+                            <option value="Маша">Маша</option>
+                            <option value="Надя">Надя</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="course">Курс *</label>
+                        <select id="course" onchange="updateDefaultPrice()" required>
+                            <option value="Англійська мова">Англійська мова</option>
+                            <option value="Польська мова">Польська мова</option>
+                            <option value="Підготовка до школи">Підготовка до школи</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="coursePrice">Вартість (грн/міс) *</label>
+                        <input type="number" id="coursePrice" value="1600" min="0" step="50" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studyTime">Час навчання *</label>
+                        <input type="time" id="studyTime" value="15:00" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="paidStatus">Оплата (<span class="current-month-inline"></span>)</label>
+                        <select id="paidStatus" onchange="onAddStatusChange()">
+                            <option value="paid">✅ Оплачено</option>
+                            <option value="unpaid" selected>❌ Не оплачено</option>
+                            <option value="free">🎁 Безкоштовно</option>
+                        </select>
+                    </div>
                 </div>
+
+                <div class="form-group" style="margin-top: 16px;">
+                    <label>Дні навчання (оберіть один або декілька) *</label>
+                    <div class="days-selector" id="daysCheckboxes">
+                        <label class="day-chip"><input type="checkbox" value="Пн"> Понеділок</label>
+                        <label class="day-chip"><input type="checkbox" value="Вт"> Вівторок</label>
+                        <label class="day-chip"><input type="checkbox" value="Ср"> Середа</label>
+                        <label class="day-chip"><input type="checkbox" value="Чт"> Четвер</label>
+                        <label class="day-chip"><input type="checkbox" value="Пт"> П'ятниця</label>
+                        <label class="day-chip"><input type="checkbox" value="Сб"> Субота</label>
+                    </div>
+                </div>
+
+                <div style="margin-top: 18px;">
+                    <button type="submit" class="btn btn-primary" id="submitBtn">Зберегти учня</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Розділ: Графік занять -->
+    <section id="scheduleSection" class="section-panel">
+        <div class="card">
+            <h2>
+                <span>🕒 Графік занять (по днях та годинах)</span>
+                <span class="title-month-tag">Статус оплат: <span class="current-month-inline"></span></span>
+            </h2>
+            <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 16px;">
+                Зелена крапка — оплачено, червона — не оплачено, синя — безкоштовно. Натисніть <strong>✏️</strong> для редагування або <strong>🗑️</strong> для видалення.
+            </p>
+            <div class="schedule-grid" id="scheduleGrid"></div>
+        </div>
+    </section>
+
+    <!-- Розділ: Фінансовий підсумок -->
+    <section id="financeSection" class="section-panel">
+        <div class="card">
+            <h2>
+                <span>💰 Фінансовий підсумок</span>
+                <span class="title-month-tag"><span class="current-month-inline"></span></span>
+            </h2>
+            <div class="finance-grid" id="financeSummaryCards"></div>
+            <div class="teachers-earnings-title">👩‍🏫 Розподіл заробітку за оплачені заняття (<span class="current-month-inline"></span>)</div>
+            <div class="teachers-earnings-grid" id="teachersEarningsGrid"></div>
+        </div>
+    </section>
+
+    <!-- Розділ: Експорт та резервне копіювання -->
+    <section id="exportSection" class="section-panel">
+        <div class="card">
+            <h2>📁 Експорт та резервне копіювання</h2>
+            <div class="bottom-actions">
+                <button class="btn btn-excel" onclick="exportToExcel()">📊 Завантажити в Excel (<span class="current-month-inline"></span>)</button>
+                <button class="btn btn-outline" onclick="exportData()">⬇️ Резервна копія (.json)</button>
+                <label class="btn btn-outline" style="margin:0; cursor:pointer;">
+                    ⬆️ Завантажити копію
+                    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+                </label>
             </div>
-
-            <div style="margin-top: 18px;">
-                <button type="submit" class="btn btn-primary" id="submitBtn">Зберегти учня</button>
-            </div>
-        </form>
-    </div>
-
-    <div class="card">
-        <h2>
-            <span>📋 Список учнів</span>
-            <span class="title-month-tag">Оплати за: <span class="current-month-inline"></span></span>
-        </h2>
-
-        <!-- Швидкі кнопки-вкладки для викладачів та статусів оплат -->
-        <div class="quick-tabs-wrapper">
-            <div class="quick-tabs-row" id="teacherQuickTabs"></div>
-            <div class="quick-tabs-row" id="paymentQuickTabs"></div>
         </div>
-
-        <div class="filters-bar">
-            <div class="filter-controls">
-                <input type="text" id="searchInput" placeholder="🔍 Пошук за ім'ям..." oninput="onFilterChanged()">
-                <select id="filterGrade" onchange="onFilterChanged()">
-                    <option value="all">Усі класи</option>
-                    <option value="Дошкільнята">Дошкільнята</option>
-                    <option value="1 клас">1 клас</option>
-                    <option value="2 клас">2 клас</option>
-                    <option value="3 клас">3 клас</option>
-                    <option value="4 клас">4 клас</option>
-                    <option value="5 клас">5 клас</option>
-                    <option value="6 клас">6 клас</option>
-                    <option value="7 клас">7 клас</option>
-                    <option value="8 клас">8 клас</option>
-                    <option value="9 клас">9 клас</option>
-                    <option value="10 клас">10 клас</option>
-                    <option value="11 клас">11 клас</option>
-                    <option value="Дорослий">Дорослий</option>
-                </select>
-                <select id="filterCourse" onchange="onFilterChanged()">
-                    <option value="all">Усі курси</option>
-                    <option value="Англійська мова">Англійська мова</option>
-                    <option value="Польська мова">Польська мова</option>
-                    <option value="Підготовка до школи">Підготовка до школи</option>
-                </select>
-            </div>
-            <div class="stats" id="statsDisplay"></div>
-        </div>
-
-        <!-- Таблиця для ПК -->
-        <div class="table-responsive">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Учень</th>
-                        <th>Клас</th>
-                        <th>Викладач</th>
-                        <th>Курс</th>
-                        <th>Вартість</th>
-                        <th>Дні та час</th>
-                        <th>Оплата за <span class="current-month-inline"></span></th>
-                        <th>Дії</th>
-                    </tr>
-                </thead>
-                <tbody id="studentsTableBody"></tbody>
-            </table>
-        </div>
-
-        <!-- Компактні картки для телефону -->
-        <div class="mobile-students-list" id="mobileStudentsList"></div>
-
-        <!-- Кнопка згортання/розгортання довгого списку -->
-        <div class="expand-list-bar" id="expandListBar" style="display:none;">
-            <button type="button" class="btn-expand-list" id="expandListBtn" onclick="toggleShowAllStudents()"></button>
-        </div>
-    </div>
-
-    <div class="card">
-        <h2>
-            <span>🕒 Графік занять (по днях та годинах)</span>
-            <span class="title-month-tag">Статус оплат: <span class="current-month-inline"></span></span>
-        </h2>
-        <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 16px;">
-            Зелена крапка — оплачено, червона — не оплачено, синя — безкоштовно. Натисніть <strong>✏️</strong> для редагування або <strong>🗑️</strong> для видалення.
-        </p>
-        <div class="schedule-grid" id="scheduleGrid"></div>
-    </div>
-
-    <div class="card">
-        <h2>
-            <span>💰 Фінансовий підсумок</span>
-            <span class="title-month-tag"><span class="current-month-inline"></span></span>
-        </h2>
-        <div class="finance-grid" id="financeSummaryCards"></div>
-        <div class="teachers-earnings-title">👩‍🏫 Розподіл заробітку за оплачені заняття (<span class="current-month-inline"></span>)</div>
-        <div class="teachers-earnings-grid" id="teachersEarningsGrid"></div>
-    </div>
-
-    <div class="card">
-        <h2>📁 Експорт та резервне копіювання</h2>
-        <div class="bottom-actions">
-            <button class="btn btn-excel" onclick="exportToExcel()">📊 Завантажити в Excel (<span class="current-month-inline"></span>)</button>
-            <button class="btn btn-outline" onclick="exportData()">⬇️ Резервна копія (.json)</button>
-            <label class="btn btn-outline" style="margin:0; cursor:pointer;">
-                ⬆️ Завантажити копію
-                <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
-            </label>
-        </div>
-    </div>
+    </section>
 </div>
 
 <!-- Модальне вікно редагування учня -->
@@ -1424,6 +1529,15 @@
     let activeTeacherTab = 'all';
     let activePaymentTab = 'all';
     let isListExpanded = false;
+
+    function switchSection(sectionId) {
+        document.querySelectorAll('.section-panel').forEach(panel => {
+            panel.classList.toggle('active', panel.id === sectionId);
+        });
+        document.querySelectorAll('.section-nav-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.section === sectionId);
+        });
+    }
 
     function setupPwaAssets() {
         const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -1806,6 +1920,7 @@
         document.querySelectorAll('#daysCheckboxes input').forEach(cb => cb.checked = false);
         updateDefaultPrice();
 
+        switchSection('studentsSection');
         await saveToFirebase();
     }
 
@@ -2124,7 +2239,7 @@
         mobileList.innerHTML = '';
 
         if (filteredStudents.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color: var(--muted); padding: 24px;">Учнів не знайдено. Змініть фільтр або додайте учня у формі вище.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color: var(--muted); padding: 24px;">Учнів не знайдено. Змініть фільтр або додайте учня у вкладці «Додати учня».</td></tr>`;
             mobileList.innerHTML = `<div style="text-align:center; color: var(--muted); padding: 20px; background:#f8fafc; border-radius:10px;">Учнів не знайдено</div>`;
             expandBar.style.display = 'none';
             return;
