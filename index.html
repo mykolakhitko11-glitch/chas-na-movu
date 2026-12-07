@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Час на мову — Облік учнів, фінанси та розклад</title>
 
+    <!-- Підключення шрифту Jura -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jura:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <!-- Налаштування PWA (режим мобільного додатка) -->
     <meta name="application-name" content="Час на мову">
     <meta name="apple-mobile-web-app-title" content="Час на мову">
@@ -47,7 +52,7 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: 'Jura', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             -webkit-tap-highlight-color: transparent;
         }
 
@@ -55,7 +60,7 @@
             background-color: var(--bg);
             color: var(--text);
             padding: 16px;
-            line-height: 1.5;
+            line-height: 1.45;
         }
 
         /* Екран входу за PIN-кодом */
@@ -99,13 +104,14 @@
         }
 
         .pin-card h2 {
-            font-size: 1.25rem;
+            font-size: 1.3rem;
+            font-weight: 700;
             color: var(--text);
             margin-bottom: 4px;
         }
 
         .pin-card p {
-            font-size: 0.85rem;
+            font-size: 0.88rem;
             color: var(--muted);
             margin-bottom: 18px;
         }
@@ -139,8 +145,8 @@
 
         .pin-error-msg {
             color: var(--danger);
-            font-size: 0.82rem;
-            font-weight: 600;
+            font-size: 0.85rem;
+            font-weight: 700;
             min-height: 20px;
             margin-bottom: 10px;
         }
@@ -153,7 +159,7 @@
 
         .pin-key {
             padding: 14px 0;
-            font-size: 1.25rem;
+            font-size: 1.3rem;
             font-weight: 700;
             border: 1px solid var(--border);
             background: #f8fafc;
@@ -171,7 +177,7 @@
         }
 
         .pin-key.action-key {
-            font-size: 1rem;
+            font-size: 1.05rem;
             background: #f1f5f9;
             color: var(--muted);
         }
@@ -199,7 +205,8 @@
         }
 
         header h1 {
-            font-size: 1.4rem;
+            font-size: 1.42rem;
+            font-weight: 700;
             color: var(--primary);
         }
 
@@ -216,7 +223,7 @@
             align-items: center;
             gap: 6px;
             font-size: 0.85rem;
-            font-weight: 600;
+            font-weight: 700;
             padding: 4px 10px;
             border-radius: 20px;
             background: #f8fafc;
@@ -237,8 +244,8 @@
             background: #f1f5f9;
             border: 1px solid var(--border);
             color: var(--text);
-            font-size: 0.8rem;
-            font-weight: 600;
+            font-size: 0.82rem;
+            font-weight: 700;
             padding: 4px 10px;
             border-radius: 20px;
             cursor: pointer;
@@ -327,7 +334,7 @@
             background: #f8fafc;
             color: var(--text);
             border-radius: 9px;
-            font-size: 0.9rem;
+            font-size: 0.92rem;
             font-weight: 700;
             cursor: pointer;
             transition: 0.15s;
@@ -368,7 +375,7 @@
             }
             .section-nav-btn {
                 padding: 9px 8px;
-                font-size: 0.84rem;
+                font-size: 0.86rem;
             }
             .section-nav-btn:last-child {
                 grid-column: span 2;
@@ -385,8 +392,8 @@
             padding: 9px 16px;
             border: none;
             border-radius: 8px;
-            font-size: 0.9rem;
-            font-weight: 600;
+            font-size: 0.92rem;
+            font-weight: 700;
             cursor: pointer;
             transition: 0.2s;
             display: inline-flex;
@@ -427,7 +434,7 @@
             background: #e0f2fe;
             color: #0369a1;
             padding: 6px 10px;
-            font-size: 0.8rem;
+            font-size: 0.82rem;
         }
 
         .btn-edit:hover {
@@ -438,7 +445,7 @@
             background: var(--danger-bg);
             color: var(--danger);
             padding: 6px 10px;
-            font-size: 0.8rem;
+            font-size: 0.82rem;
         }
 
         .btn-danger:hover {
@@ -448,14 +455,15 @@
         .card {
             background: var(--card);
             border-radius: 12px;
-            padding: 20px;
+            padding: 18px;
             margin-bottom: 24px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.08);
         }
 
         .card h2 {
             font-size: 1.2rem;
-            margin-bottom: 16px;
+            font-weight: 700;
+            margin-bottom: 14px;
             padding-bottom: 10px;
             border-bottom: 1px solid var(--border);
             display: flex;
@@ -466,7 +474,7 @@
         }
 
         .title-month-tag {
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             font-weight: 700;
             background: #eff6ff;
             color: var(--primary);
@@ -488,8 +496,8 @@
         }
 
         label {
-            font-size: 0.85rem;
-            font-weight: 600;
+            font-size: 0.88rem;
+            font-weight: 700;
             color: var(--muted);
         }
 
@@ -498,6 +506,7 @@
             border: 1px solid var(--border);
             border-radius: 8px;
             font-size: 0.95rem;
+            font-weight: 600;
             outline: none;
         }
 
@@ -521,7 +530,8 @@
             padding: 8px 12px;
             border-radius: 6px;
             cursor: pointer;
-            font-size: 0.9rem;
+            font-size: 0.92rem;
+            font-weight: 600;
             user-select: none;
         }
 
@@ -540,23 +550,23 @@
         .quick-tabs-row {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: 6px;
             align-items: center;
         }
 
         .quick-tab {
-            padding: 7px 13px;
+            padding: 6px 12px;
             border-radius: 20px;
             border: 1px solid var(--border);
             background: #f8fafc;
             color: var(--text);
             font-size: 0.85rem;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
             transition: 0.15s;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             user-select: none;
         }
 
@@ -629,8 +639,8 @@
             display: flex;
             flex-wrap: wrap;
             gap: 12px;
-            font-size: 0.88rem;
-            font-weight: 600;
+            font-size: 0.9rem;
+            font-weight: 700;
         }
 
         .stat-paid { color: var(--success); }
@@ -645,7 +655,7 @@
             width: 100%;
             border-collapse: collapse;
             text-align: left;
-            font-size: 0.92rem;
+            font-size: 0.94rem;
         }
 
         th, td {
@@ -656,7 +666,7 @@
         th {
             background: #f8fafc;
             color: var(--muted);
-            font-weight: 600;
+            font-weight: 700;
             white-space: nowrap;
         }
 
@@ -670,7 +680,7 @@
             align-items: center;
         }
 
-        /* Мобільні компактні картки учнів */
+        /* Мобільні компактні картки учнів у списку */
         .mobile-students-list {
             display: none;
             flex-direction: column;
@@ -685,7 +695,7 @@
             box-shadow: 0 1px 2px rgba(0,0,0,0.04);
             display: flex;
             flex-direction: column;
-            gap: 9px;
+            gap: 8px;
         }
 
         .student-mobile-card.status-paid {
@@ -708,14 +718,14 @@
         }
 
         .smc-name {
-            font-size: 1rem;
+            font-size: 1.02rem;
             font-weight: 700;
             color: var(--text);
             line-height: 1.25;
         }
 
         .smc-price {
-            font-weight: 800;
+            font-weight: 700;
             font-size: 0.92rem;
             color: var(--text);
             white-space: nowrap;
@@ -729,7 +739,7 @@
         }
 
         .smc-schedule {
-            font-size: 0.84rem;
+            font-size: 0.86rem;
             color: var(--muted);
         }
 
@@ -745,8 +755,8 @@
         .smc-bottom .pay-toggle {
             flex: 1;
             text-align: center;
-            padding: 8px 12px;
-            font-size: 0.85rem;
+            padding: 7px 12px;
+            font-size: 0.86rem;
         }
 
         @media (max-width: 768px) {
@@ -779,7 +789,7 @@
             color: var(--primary);
             border: 1px solid #bfdbfe;
             border-radius: 10px;
-            font-size: 0.92rem;
+            font-size: 0.94rem;
             font-weight: 700;
             cursor: pointer;
             transition: 0.15s;
@@ -791,10 +801,10 @@
 
         .badge {
             display: inline-block;
-            padding: 4px 10px;
+            padding: 3px 9px;
             border-radius: 20px;
             font-size: 0.8rem;
-            font-weight: 600;
+            font-weight: 700;
             white-space: nowrap;
         }
 
@@ -807,7 +817,7 @@
             padding: 3px 9px;
             border-radius: 6px;
             font-size: 0.82rem;
-            font-weight: 600;
+            font-weight: 700;
             background: #f1f5f9;
             color: #334155;
             border: 1px solid #cbd5e1;
@@ -818,8 +828,8 @@
             display: inline-block;
             padding: 3px 8px;
             border-radius: 6px;
-            font-size: 0.8rem;
-            font-weight: 600;
+            font-size: 0.82rem;
+            font-weight: 700;
             background: #eef2ff;
             color: #3730a3;
             border: 1px solid #c7d2fe;
@@ -836,8 +846,8 @@
             padding: 6px 12px;
             border-radius: 20px;
             border: none;
-            font-weight: 600;
-            font-size: 0.82rem;
+            font-weight: 700;
+            font-size: 0.84rem;
             cursor: pointer;
             transition: 0.2s;
             white-space: nowrap;
@@ -859,21 +869,21 @@
         }
 
         /* =========================================================
-           СУЧАСНИЙ ДИЗАЙН РОЗКЛАДУ
+           СУЧАСНИЙ КОМПАКТНИЙ ДИЗАЙН РОЗКЛАДУ (ДЛЯ ТЕЛЕФОНУ І ПК)
         ========================================================= */
         .schedule-toolbar {
             display: flex;
             flex-direction: column;
-            gap: 12px;
-            margin-bottom: 18px;
-            padding-bottom: 16px;
+            gap: 10px;
+            margin-bottom: 16px;
+            padding-bottom: 14px;
             border-bottom: 1px solid var(--border);
         }
 
         .schedule-days-bar {
             display: grid;
             grid-template-columns: repeat(7, 1fr);
-            gap: 8px;
+            gap: 6px;
         }
 
         @media (max-width: 768px) {
@@ -888,8 +898,8 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 10px 6px;
-            border-radius: 12px;
+            padding: 8px 4px;
+            border-radius: 10px;
             border: 1px solid var(--border);
             background: #f8fafc;
             color: var(--text);
@@ -907,37 +917,36 @@
             background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
             color: #ffffff;
             border-color: var(--primary);
-            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+            box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25);
         }
 
         .sched-day-btn .day-short {
             font-size: 0.95rem;
-            font-weight: 800;
+            font-weight: 700;
         }
 
         .sched-day-btn .day-subcount {
             font-size: 0.74rem;
             font-weight: 600;
             color: var(--muted);
-            margin-top: 2px;
+            margin-top: 1px;
         }
 
         .sched-day-btn.active .day-subcount {
-            color: rgba(255, 255, 255, 0.88);
+            color: rgba(255, 255, 255, 0.9);
         }
 
         .today-badge {
             position: absolute;
             top: -6px;
-            right: 6px;
+            right: 4px;
             background: #16a34a;
             color: #ffffff;
-            font-size: 0.62rem;
-            font-weight: 800;
-            padding: 1px 6px;
-            border-radius: 8px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 6px;
             text-transform: uppercase;
-            letter-spacing: 0.03em;
         }
 
         .schedule-subfilters {
@@ -951,7 +960,7 @@
         .schedule-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
-            gap: 18px;
+            gap: 16px;
         }
 
         .schedule-grid.single-day-mode {
@@ -975,7 +984,7 @@
         .day-header-banner {
             background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
             color: #ffffff;
-            padding: 13px 16px;
+            padding: 11px 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -986,7 +995,7 @@
         }
 
         .day-header-title {
-            font-weight: 800;
+            font-weight: 700;
             font-size: 1.05rem;
             display: flex;
             align-items: center;
@@ -995,30 +1004,30 @@
 
         .day-header-pill {
             background: rgba(255, 255, 255, 0.2);
-            padding: 3px 10px;
+            padding: 2px 10px;
             border-radius: 20px;
             font-size: 0.8rem;
             font-weight: 700;
         }
 
         .day-timeline-body {
-            padding: 14px;
+            padding: 10px;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
         }
 
         .time-slot-card {
             background: #ffffff;
             border: 1px solid var(--border);
-            border-radius: 12px;
+            border-radius: 11px;
             overflow: hidden;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
         }
 
         .time-slot-header {
             background: #f1f5f9;
-            padding: 8px 12px;
+            padding: 6px 10px;
             border-bottom: 1px solid var(--border);
             display: flex;
             justify-content: space-between;
@@ -1028,13 +1037,13 @@
         .time-pill {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             background: var(--primary);
             color: #ffffff;
-            font-weight: 800;
-            font-size: 0.9rem;
-            padding: 3px 10px;
-            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            padding: 2px 9px;
+            border-radius: 7px;
         }
 
         .time-slot-count {
@@ -1044,18 +1053,18 @@
         }
 
         .slot-students-list {
-            padding: 8px;
+            padding: 7px;
             display: flex;
             flex-direction: column;
-            gap: 7px;
+            gap: 6px;
         }
 
+        /* Дворядкова компактна картка учня у розкладі */
         .sched-student-item {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            padding: 9px 11px;
+            flex-direction: column;
+            gap: 6px;
+            padding: 8px 10px;
             border-radius: 9px;
             background: #f8fafc;
             border: 1px solid #e2e8f0;
@@ -1080,78 +1089,35 @@
             border-left-color: var(--prep-accent);
         }
 
-        .sched-student-main {
+        /* Рядок 1: Ім'я зліва + кнопки редагування та видалення справа у верхньому кутку */
+        .sched-card-top {
             display: flex;
-            flex-direction: column;
-            gap: 4px;
-            min-width: 0;
-            flex: 1;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
         }
 
         .sched-student-name {
             font-weight: 700;
-            font-size: 0.94rem;
+            font-size: 0.98rem;
             color: var(--text);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            line-height: 1.2;
+            word-break: break-word;
+            flex: 1;
         }
 
-        .sched-student-tags {
-            display: flex;
-            flex-wrap: wrap;
+        .sched-top-actions {
+            display: inline-flex;
             align-items: center;
-            gap: 5px;
-        }
-
-        .mini-tag {
-            font-size: 0.74rem;
-            font-weight: 600;
-            padding: 2px 7px;
-            border-radius: 6px;
-            background: #ffffff;
-            border: 1px solid var(--border);
-            color: #475569;
-        }
-
-        .sched-student-right {
-            display: flex;
-            align-items: center;
-            gap: 6px;
+            gap: 4px;
             flex-shrink: 0;
-        }
-
-        .sched-pay-pill {
-            border: none;
-            border-radius: 16px;
-            padding: 5px 9px;
-            font-size: 0.76rem;
-            font-weight: 700;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: 0.15s;
-        }
-
-        .sched-pay-pill.paid {
-            background: var(--success-bg);
-            color: var(--success);
-        }
-
-        .sched-pay-pill.unpaid {
-            background: var(--danger-bg);
-            color: var(--danger);
-        }
-
-        .sched-pay-pill.free {
-            background: var(--free-bg);
-            color: var(--free);
         }
 
         .mini-icon-btn {
             border: none;
-            border-radius: 7px;
-            padding: 6px 8px;
-            font-size: 0.82rem;
+            border-radius: 6px;
+            padding: 4px 7px;
+            font-size: 0.78rem;
             cursor: pointer;
             line-height: 1;
             transition: 0.15s;
@@ -1175,16 +1141,82 @@
             background: #fecaca;
         }
 
+        /* Рядок 2: Усі параметри та кнопка оплати в один компактний рядок */
+        .sched-card-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .sched-card-bottom::-webkit-scrollbar {
+            display: none;
+        }
+
+        .sched-meta-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .sched-card-bottom .badge {
+            padding: 2px 7px;
+            font-size: 0.73rem;
+        }
+
+        .mini-tag {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 5px;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            color: #475569;
+            white-space: nowrap;
+        }
+
+        .sched-pay-pill {
+            border: none;
+            border-radius: 14px;
+            padding: 3px 8px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: 0.15s;
+        }
+
+        .sched-pay-pill.paid {
+            background: var(--success-bg);
+            color: var(--success);
+        }
+
+        .sched-pay-pill.unpaid {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        .sched-pay-pill.free {
+            background: var(--free-bg);
+            color: var(--free);
+        }
+
         .empty-day-box {
             text-align: center;
-            padding: 28px 16px;
+            padding: 24px 16px;
             color: var(--muted);
             font-size: 0.9rem;
+            font-weight: 600;
         }
 
         .empty-day-box span {
             display: block;
-            font-size: 1.6rem;
+            font-size: 1.5rem;
             margin-bottom: 6px;
         }
 
@@ -1216,15 +1248,15 @@
         }
 
         .finance-label {
-            font-size: 0.85rem;
-            font-weight: 600;
+            font-size: 0.88rem;
+            font-weight: 700;
             color: var(--muted);
             margin-bottom: 6px;
         }
 
         .finance-value {
             font-size: 1.65rem;
-            font-weight: 800;
+            font-weight: 700;
             color: var(--text);
         }
 
@@ -1232,13 +1264,14 @@
         .debt-box .finance-value { color: var(--danger); }
 
         .finance-sub {
-            font-size: 0.82rem;
+            font-size: 0.84rem;
+            font-weight: 600;
             color: var(--muted);
             margin-top: 4px;
         }
 
         .teachers-earnings-title {
-            font-size: 0.92rem;
+            font-size: 0.94rem;
             font-weight: 700;
             color: var(--text);
             margin-bottom: 12px;
@@ -1272,13 +1305,13 @@
             justify-content: space-between;
             align-items: center;
             font-weight: 700;
-            font-size: 0.95rem;
+            font-size: 0.96rem;
             color: var(--text);
         }
 
         .teacher-earn-amount {
-            font-size: 1.35rem;
-            font-weight: 800;
+            font-size: 1.38rem;
+            font-weight: 700;
             color: var(--primary);
         }
 
@@ -1287,7 +1320,8 @@
         }
 
         .teacher-earn-detail {
-            font-size: 0.8rem;
+            font-size: 0.82rem;
+            font-weight: 600;
             color: var(--muted);
             line-height: 1.35;
         }
@@ -1329,6 +1363,7 @@
 
         .modal-header h3 {
             font-size: 1.15rem;
+            font-weight: 700;
             color: var(--primary);
         }
 
@@ -1598,7 +1633,7 @@
 
                 <div class="schedule-subfilters">
                     <div class="quick-tabs-row" id="scheduleTeacherTabs"></div>
-                    <select id="scheduleCourseFilter" onchange="renderScheduleOnly()" style="padding: 7px 12px; font-size: 0.85rem; font-weight: 600;">
+                    <select id="scheduleCourseFilter" onchange="renderScheduleOnly()" style="padding: 7px 12px; font-size: 0.85rem; font-weight: 700;">
                         <option value="all">📚 Усі курси</option>
                         <option value="Англійська мова">Англійська мова</option>
                         <option value="Польська мова">Польська мова</option>
@@ -1772,7 +1807,7 @@
     function setupPwaAssets() {
         const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
             <rect width="512" height="512" rx="110" fill="#2563eb"/>
-            <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="bold" font-size="185">ЧМ</text>
+            <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Jura, Arial, sans-serif" font-weight="bold" font-size="185">ЧМ</text>
         </svg>`;
         const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
         document.getElementById('appleTouchIcon').setAttribute('href', iconUrl);
@@ -2271,6 +2306,12 @@
         return `<span class="badge badge-prep">Підготовка до школи</span>`;
     }
 
+    function getCourseCompactBadge(course) {
+        if (course === 'Англійська мова') return `<span class="badge badge-en">Англ.</span>`;
+        if (course === 'Польська мова') return `<span class="badge badge-pl">Польська</span>`;
+        return `<span class="badge badge-prep">Підготовка</span>`;
+    }
+
     function getCourseShortClass(course) {
         if (course === 'Англійська мова') return 'course-en';
         if (course === 'Польська мова') return 'course-pl';
@@ -2571,7 +2612,7 @@
     }
 
     // =========================================================
-    // ЛОГІКА РОЗКЛАДУ
+    // ЛОГІКА КОМПАКТНОГО РОЗКЛАДУ
     // =========================================================
     function setScheduleDay(dayCode) {
         activeScheduleDay = dayCode;
@@ -2691,23 +2732,25 @@
 
                         contentHtml += `
                             <div class="sched-student-item ${courseClass}">
-                                <div class="sched-student-main">
+                                <div class="sched-card-top">
                                     <div class="sched-student-name">${escapeHtml(st.name)}</div>
-                                    <div class="sched-student-tags">
-                                        ${getCourseBadge(st.course)}
+                                    <div class="sched-top-actions">
+                                        <button type="button" class="mini-icon-btn edit" onclick="openEditModal(${st.id})" title="Редагувати">✏️</button>
+                                        <button type="button" class="mini-icon-btn del" onclick="deleteStudent(${st.id})" title="Видалити">🗑️</button>
+                                    </div>
+                                </div>
+                                <div class="sched-card-bottom">
+                                    <div class="sched-meta-inline">
+                                        ${getCourseCompactBadge(st.course)}
                                         ${st.grade ? `<span class="mini-tag">${escapeHtml(st.grade)}</span>` : ''}
                                         ${st.teacher ? `<span class="mini-tag">👩‍🏫 ${escapeHtml(st.teacher)}</span>` : ''}
                                     </div>
-                                </div>
-                                <div class="sched-student-right">
                                     <button type="button"
                                         class="sched-pay-pill ${status}"
                                         onclick="togglePayment(${st.id})"
                                         title="Натисніть, щоб змінити статус оплати">
                                         ${getShortPaymentText(status)}
                                     </button>
-                                    <button type="button" class="mini-icon-btn edit" onclick="openEditModal(${st.id})" title="Редагувати">✏️</button>
-                                    <button type="button" class="mini-icon-btn del" onclick="deleteStudent(${st.id})" title="Видалити">🗑️</button>
                                 </div>
                             </div>
                         `;
