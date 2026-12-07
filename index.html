@@ -34,10 +34,13 @@
             --free-bg: #e0f2fe;
             --en-color: #dbeafe;
             --en-text: #1e40af;
+            --en-accent: #3b82f6;
             --pl-color: #fce7f3;
             --pl-text: #9d174d;
+            --pl-accent: #ec4899;
             --prep-color: #fef3c7;
             --prep-text: #92400e;
+            --prep-accent: #f59e0b;
         }
 
         * {
@@ -526,7 +529,7 @@
             cursor: pointer;
         }
 
-        /* Швидкі вкладки (чипси) для списку учнів */
+        /* Швидкі вкладки (чипси) */
         .quick-tabs-wrapper {
             display: flex;
             flex-direction: column;
@@ -823,12 +826,6 @@
             white-space: nowrap;
         }
 
-        .slot-teacher {
-            font-size: 0.76rem;
-            color: var(--muted);
-            font-weight: 500;
-        }
-
         .price-tag {
             font-weight: 700;
             color: var(--text);
@@ -861,90 +858,300 @@
             color: var(--free);
         }
 
+        /* =========================================================
+           ОНОВЛЕНИЙ СУЧАСНИЙ ДИЗАЙН РОЗКЛАДУ
+        ========================================================= */
+        .schedule-toolbar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 18px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .schedule-days-bar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .schedule-days-bar {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 6px;
+            }
+        }
+
+        .sched-day-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 6px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--text);
+            cursor: pointer;
+            transition: 0.16s;
+            position: relative;
+        }
+
+        .sched-day-btn:hover {
+            background: #eff6ff;
+            border-color: #93c5fd;
+        }
+
+        .sched-day-btn.active {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+        }
+
+        .sched-day-btn .day-short {
+            font-size: 0.95rem;
+            font-weight: 800;
+        }
+
+        .sched-day-btn .day-subcount {
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .sched-day-btn.active .day-subcount {
+            color: rgba(255, 255, 255, 0.88);
+        }
+
+        .today-badge {
+            position: absolute;
+            top: -6px;
+            right: 6px;
+            background: #16a34a;
+            color: #ffffff;
+            font-size: 0.62rem;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .schedule-subfilters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
         .schedule-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+            gap: 18px;
+        }
+
+        .schedule-grid.single-day-mode {
+            grid-template-columns: 1fr;
+        }
+
+        @media (max-width: 640px) {
+            .schedule-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         .day-column {
             background: #f8fafc;
             border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 14px;
-        }
-
-        .day-title {
-            font-weight: 700;
-            font-size: 1rem;
-            color: var(--primary);
-            margin-bottom: 12px;
-            padding-bottom: 6px;
-            border-bottom: 2px solid var(--primary);
-            display: flex;
-            justify-content: space-between;
-        }
-
-        .time-slot {
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 10px;
-            margin-bottom: 10px;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-        }
-
-        .time-header {
-            font-weight: 700;
-            font-size: 0.95rem;
-            margin-bottom: 6px;
-            color: var(--text);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .slot-student {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 0.85rem;
-            padding: 6px 0;
-            border-top: 1px dashed var(--border);
-            gap: 6px;
-        }
-
-        .slot-student:first-of-type {
-            border-top: none;
-        }
-
-        .slot-student-info {
-            display: flex;
-            align-items: center;
-            gap: 6px;
+            border-radius: 14px;
             overflow: hidden;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
+
+        .day-header-banner {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: #ffffff;
+            padding: 13px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .day-header-banner.is-today {
+            background: linear-gradient(135deg, #065f46 0%, #16a34a 100%);
+        }
+
+        .day-header-title {
+            font-weight: 800;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .day-header-pill {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .day-timeline-body {
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .time-slot-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+
+        .time-slot-header {
+            background: #f1f5f9;
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .time-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--primary);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.9rem;
+            padding: 3px 10px;
+            border-radius: 8px;
+        }
+
+        .time-slot-count {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .slot-students-list {
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .sched-student-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 11px;
+            border-radius: 9px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left-width: 4px;
+            transition: 0.15s;
+        }
+
+        .sched-student-item:hover {
+            background: #ffffff;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.06);
+        }
+
+        .sched-student-item.course-en {
+            border-left-color: var(--en-accent);
+        }
+
+        .sched-student-item.course-pl {
+            border-left-color: var(--pl-accent);
+        }
+
+        .sched-student-item.course-prep {
+            border-left-color: var(--prep-accent);
+        }
+
+        .sched-student-main {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
             flex: 1;
         }
 
-        .slot-student-text {
-            display: flex;
-            flex-direction: column;
+        .sched-student-name {
+            font-weight: 700;
+            font-size: 0.94rem;
+            color: var(--text);
+            white-space: nowrap;
             overflow: hidden;
-            line-height: 1.25;
+            text-overflow: ellipsis;
         }
 
-        .slot-student-actions {
+        .sched-student-tags {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .mini-tag {
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            color: #475569;
+        }
+
+        .sched-student-right {
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: 6px;
             flex-shrink: 0;
+        }
+
+        .sched-pay-pill {
+            border: none;
+            border-radius: 16px;
+            padding: 5px 9px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.15s;
+        }
+
+        .sched-pay-pill.paid {
+            background: var(--success-bg);
+            color: var(--success);
+        }
+
+        .sched-pay-pill.unpaid {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        .sched-pay-pill.free {
+            background: var(--free-bg);
+            color: var(--free);
         }
 
         .mini-icon-btn {
             border: none;
-            border-radius: 6px;
-            padding: 4px 6px;
-            font-size: 0.78rem;
+            border-radius: 7px;
+            padding: 6px 8px;
+            font-size: 0.82rem;
             cursor: pointer;
             line-height: 1;
             transition: 0.15s;
@@ -968,25 +1175,22 @@
             background: #fecaca;
         }
 
-        .dot-status {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            display: inline-block;
-            flex-shrink: 0;
-            cursor: pointer;
-        }
-
-        .dot-paid { background: var(--success); }
-        .dot-unpaid { background: var(--danger); }
-        .dot-free { background: var(--free); }
-
-        .empty-msg {
+        .empty-day-box {
+            text-align: center;
+            padding: 28px 16px;
             color: var(--muted);
-            font-size: 0.85rem;
-            font-style: italic;
+            font-size: 0.9rem;
         }
 
+        .empty-day-box span {
+            display: block;
+            font-size: 1.6rem;
+            margin-bottom: 6px;
+        }
+
+        /* =========================================================
+           ФІНАНСОВИЙ БЛОК
+        ========================================================= */
         .finance-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -1384,12 +1588,25 @@
     <section id="scheduleSection" class="section-panel">
         <div class="card">
             <h2>
-                <span>🕒 Графік занять (по днях та годинах)</span>
-                <span class="title-month-tag">Статус оплат: <span class="current-month-inline"></span></span>
+                <span>🕒 Графік занять</span>
+                <span class="title-month-tag">Оплати: <span class="current-month-inline"></span></span>
             </h2>
-            <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 16px;">
-                Зелена крапка — оплачено, червона — не оплачено, синя — безкоштовно. Натисніть <strong>✏️</strong> для редагування або <strong>🗑️</strong> для видалення.
-            </p>
+
+            <!-- Панель керування розкладом: дні тижня + швидкі фільтри -->
+            <div class="schedule-toolbar">
+                <div class="schedule-days-bar" id="scheduleDaysBar"></div>
+
+                <div class="schedule-subfilters">
+                    <div class="quick-tabs-row" id="scheduleTeacherTabs"></div>
+                    <select id="scheduleCourseFilter" onchange="renderScheduleOnly()" style="padding: 7px 12px; font-size: 0.85rem; font-weight: 600;">
+                        <option value="all">📚 Усі курси</option>
+                        <option value="Англійська мова">Англійська мова</option>
+                        <option value="Польська мова">Польська мова</option>
+                        <option value="Підготовка до школи">Підготовка до школи</option>
+                    </select>
+                </div>
+            </div>
+
             <div class="schedule-grid" id="scheduleGrid"></div>
         </div>
     </section>
@@ -1524,11 +1741,24 @@
     };
     const INITIAL_VISIBLE_LIMIT = 10;
 
+    // Визначення поточного дня тижня для розкладу
+    function getTodayDayCode() {
+        const map = { 1: 'Пн', 2: 'Вт', 3: 'Ср', 4: 'Чт', 5: 'Пт', 6: 'Сб' };
+        const dayNum = new Date().getDay();
+        return map[dayNum] || 'Пн';
+    }
+
+    const TODAY_DAY_CODE = getTodayDayCode();
+
     let enteredPin = '';
     let syncTimer = null;
     let activeTeacherTab = 'all';
     let activePaymentTab = 'all';
     let isListExpanded = false;
+
+    // Стан фільтрів розкладу
+    let activeScheduleDay = TODAY_DAY_CODE;
+    let activeScheduleTeacher = 'all';
 
     function switchSection(sectionId) {
         document.querySelectorAll('.section-panel').forEach(panel => {
@@ -2035,10 +2265,22 @@
         return `<span class="badge badge-prep">Підготовка до школи</span>`;
     }
 
+    function getCourseShortClass(course) {
+        if (course === 'Англійська мова') return 'course-en';
+        if (course === 'Польська мова') return 'course-pl';
+        return 'course-prep';
+    }
+
     function getPaymentButtonText(status) {
         if (status === 'paid') return '✅ Оплачено';
         if (status === 'free') return '🎁 Безкоштовно';
         return '❌ Не оплачено';
+    }
+
+    function getShortPaymentText(status) {
+        if (status === 'paid') return '✅ Оплачено';
+        if (status === 'free') return '🎁 Безкошт.';
+        return '❌ Борг';
     }
 
     function setTeacherTab(teacherVal) {
@@ -2168,7 +2410,6 @@
                     nadiaPaidCount++;
                     innaFromOthersEarned += Math.max(0, price - share);
                 } else {
-                    // Заняття Інни — вся сума йде Інні
                     innaOwnEarned += price;
                     innaOwnPaidCount++;
                 }
@@ -2322,20 +2563,101 @@
         }
     }
 
-    function renderSchedule(filteredStudents) {
+    // =========================================================
+    // ЛОГІКА ОНОВЛЕНОГО РОЗКЛАДУ
+    // =========================================================
+    function setScheduleDay(dayCode) {
+        activeScheduleDay = dayCode;
+        renderScheduleOnly();
+    }
+
+    function setScheduleTeacher(teacherVal) {
+        activeScheduleTeacher = teacherVal;
+        renderScheduleOnly();
+    }
+
+    function getScheduleFilteredStudents() {
+        const courseFilter = document.getElementById('scheduleCourseFilter').value;
+        return students.filter(s => {
+            const matchTeacher = activeScheduleTeacher === 'all' || s.teacher === activeScheduleTeacher;
+            const matchCourse = courseFilter === 'all' || s.course === courseFilter;
+            return matchTeacher && matchCourse;
+        });
+    }
+
+    function renderScheduleOnly() {
+        const schedStudents = getScheduleFilteredStudents();
+
+        // 1. Кнопки днів тижня з кількістю занять
+        const daysBarHtml = DAYS_ORDER.map(dayCode => {
+            const count = schedStudents.filter(s => Array.isArray(s.days) && s.days.includes(dayCode)).length;
+            const isToday = dayCode === TODAY_DAY_CODE;
+            return `
+                <button type="button"
+                    class="sched-day-btn ${activeScheduleDay === dayCode ? 'active' : ''}"
+                    onclick="setScheduleDay('${dayCode}')">
+                    ${isToday ? '<span class="today-badge">Сьогодні</span>' : ''}
+                    <span class="day-short">${dayCode}</span>
+                    <span class="day-subcount">${count} учн.</span>
+                </button>
+            `;
+        }).join('') + `
+            <button type="button"
+                class="sched-day-btn ${activeScheduleDay === 'all' ? 'active' : ''}"
+                onclick="setScheduleDay('all')">
+                <span class="day-short">Усі дні</span>
+                <span class="day-subcount">Пн–Сб</span>
+            </button>
+        `;
+        document.getElementById('scheduleDaysBar').innerHTML = daysBarHtml;
+
+        // 2. Вкладки викладачів для розкладу
+        const schedTeachers = [
+            { id: 'all', label: 'Усі викладачі' },
+            { id: 'Інна', label: '👩‍🏫 Інна' },
+            { id: 'Маша', label: '👩‍🏫 Маша' },
+            { id: 'Надя', label: '👩‍🏫 Надя' }
+        ];
+        document.getElementById('scheduleTeacherTabs').innerHTML = schedTeachers.map(t => `
+            <button type="button"
+                class="quick-tab ${activeScheduleTeacher === t.id ? 'active' : ''}"
+                onclick="setScheduleTeacher('${t.id}')">
+                ${t.label}
+            </button>
+        `).join('');
+
+        // 3. Рендер карток днів і тайм-слотів
         const grid = document.getElementById('scheduleGrid');
         grid.innerHTML = '';
 
-        DAYS_ORDER.forEach(dayCode => {
-            const dayStudents = filteredStudents.filter(s => Array.isArray(s.days) && s.days.includes(dayCode));
+        const daysToRender = activeScheduleDay === 'all' ? DAYS_ORDER : [activeScheduleDay];
+        grid.classList.toggle('single-day-mode', daysToRender.length === 1);
+
+        daysToRender.forEach(dayCode => {
+            const dayStudents = schedStudents.filter(s => Array.isArray(s.days) && s.days.includes(dayCode));
+            const isToday = dayCode === TODAY_DAY_CODE;
 
             const col = document.createElement('div');
             col.className = 'day-column';
 
-            let contentHtml = `<div class="day-title"><span>${DAYS_FULL[dayCode]}</span><span>${dayStudents.length} учн.</span></div>`;
+            let contentHtml = `
+                <div class="day-header-banner ${isToday ? 'is-today' : ''}">
+                    <div class="day-header-title">
+                        <span>${DAYS_FULL[dayCode]}</span>
+                        ${isToday ? '<span style="font-size:0.72rem; background:rgba(255,255,255,0.22); padding:2px 8px; border-radius:10px;">Сьогодні</span>' : ''}
+                    </div>
+                    <span class="day-header-pill">${dayStudents.length} учн.</span>
+                </div>
+                <div class="day-timeline-body">
+            `;
 
             if (dayStudents.length === 0) {
-                contentHtml += `<div class="empty-msg">Занять немає</div>`;
+                contentHtml += `
+                    <div class="empty-day-box">
+                        <span>📭</span>
+                        Занять на цей день за обраними фільтрами немає
+                    </div>
+                `;
             } else {
                 const byTime = {};
                 dayStudents.forEach(s => {
@@ -2346,40 +2668,49 @@
                 const sortedTimes = Object.keys(byTime).sort();
 
                 sortedTimes.forEach(time => {
-                    contentHtml += `<div class="time-slot">
-                        <div class="time-header">⏰ ${time}</div>`;
+                    const group = byTime[time];
+                    contentHtml += `
+                        <div class="time-slot-card">
+                            <div class="time-slot-header">
+                                <span class="time-pill">⏰ ${time}</span>
+                                <span class="time-slot-count">${group.length} ${group.length === 1 ? 'учень' : (group.length < 5 ? 'учні' : 'учнів')}</span>
+                            </div>
+                            <div class="slot-students-list">
+                    `;
 
-                    byTime[time].forEach(st => {
+                    group.forEach(st => {
                         const status = getStudentPaymentStatus(st, selectedMonth);
-                        const dotClass = status === 'paid' ? 'dot-paid' : (status === 'free' ? 'dot-free' : 'dot-unpaid');
-                        const statusLabel = status === 'paid' ? 'Оплачено' : (status === 'free' ? 'Безкоштовно' : 'Не оплачено');
-                        const metaParts = [];
-                        if (st.grade) metaParts.push(escapeHtml(st.grade));
-                        if (st.teacher) metaParts.push(`викл. ${escapeHtml(st.teacher)}`);
-                        const metaLabel = metaParts.length > 0 ? `<span class="slot-teacher">${metaParts.join(' • ')}</span>` : '';
+                        const courseClass = getCourseShortClass(st.course);
 
                         contentHtml += `
-                            <div class="slot-student">
-                                <div class="slot-student-info">
-                                    <span class="dot-status ${dotClass}" onclick="togglePayment(${st.id})" title="${statusLabel} (натисніть для зміни)"></span>
-                                    <div class="slot-student-text">
-                                        <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><strong>${escapeHtml(st.name)}</strong></span>
-                                        ${metaLabel}
+                            <div class="sched-student-item ${courseClass}">
+                                <div class="sched-student-main">
+                                    <div class="sched-student-name">${escapeHtml(st.name)}</div>
+                                    <div class="sched-student-tags">
+                                        ${getCourseBadge(st.course)}
+                                        ${st.grade ? `<span class="mini-tag">${escapeHtml(st.grade)}</span>` : ''}
+                                        ${st.teacher ? `<span class="mini-tag">👩‍🏫 ${escapeHtml(st.teacher)}</span>` : ''}
                                     </div>
                                 </div>
-                                <div class="slot-student-actions">
-                                    ${getCourseBadge(st.course)}
-                                    <button class="mini-icon-btn edit" onclick="openEditModal(${st.id})" title="Редагувати">✏️</button>
-                                    <button class="mini-icon-btn del" onclick="deleteStudent(${st.id})" title="Видалити">🗑️</button>
+                                <div class="sched-student-right">
+                                    <button type="button"
+                                        class="sched-pay-pill ${status}"
+                                        onclick="togglePayment(${st.id})"
+                                        title="Натисніть, щоб змінити статус оплати">
+                                        ${getShortPaymentText(status)}
+                                    </button>
+                                    <button type="button" class="mini-icon-btn edit" onclick="openEditModal(${st.id})" title="Редагувати">✏️</button>
+                                    <button type="button" class="mini-icon-btn del" onclick="deleteStudent(${st.id})" title="Видалити">🗑️</button>
                                 </div>
                             </div>
                         `;
                     });
 
-                    contentHtml += `</div>`;
+                    contentHtml += `</div></div>`;
                 });
             }
 
+            contentHtml += `</div>`;
             col.innerHTML = contentHtml;
             grid.appendChild(col);
         });
@@ -2401,7 +2732,7 @@
         renderQuickTabs();
         const filtered = getFilteredStudents();
         renderStudentsListAndCards(filtered);
-        renderSchedule(filtered);
+        renderScheduleOnly();
         renderStats(filtered);
         renderFinance();
     }
