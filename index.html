@@ -1225,7 +1225,7 @@
         ========================================================= */
         .finance-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
             gap: 16px;
             margin-bottom: 18px;
         }
@@ -1235,6 +1235,11 @@
             border-radius: 10px;
             border: 1px solid var(--border);
             background: #f8fafc;
+        }
+
+        .finance-box.total-box {
+            background: #eff6ff;
+            border-color: #bfdbfe;
         }
 
         .finance-box.paid-box {
@@ -1260,6 +1265,7 @@
             color: var(--text);
         }
 
+        .total-box .finance-value { color: var(--primary); }
         .paid-box .finance-value { color: var(--success); }
         .debt-box .finance-value { color: var(--danger); }
 
@@ -2467,9 +2473,16 @@
         });
 
         const payableStudents = students.length - freeStudentsCount;
+        const totalExpected = totalPaid + totalDebt;
+        const paidPercent = totalExpected > 0 ? Math.round((totalPaid / totalExpected) * 100) : 0;
         const innaTotalEarned = innaOwnEarned + innaFromOthersEarned;
 
         document.getElementById('financeSummaryCards').innerHTML = `
+            <div class="finance-box total-box">
+                <div class="finance-label">📊 Загальна сума з учнів (${formatMonthUkr(selectedMonth)})</div>
+                <div class="finance-value">${formatMoney(totalExpected)}</div>
+                <div class="finance-sub">Платних учнів: ${payableStudents} • Зібрано: ${paidPercent}%</div>
+            </div>
             <div class="finance-box paid-box">
                 <div class="finance-label">✅ Оплатили (${formatMonthUkr(selectedMonth)})</div>
                 <div class="finance-value">${formatMoney(totalPaid)}</div>
