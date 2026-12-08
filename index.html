@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Час на мову — Облік учнів, фінанси та розклад</title>
+    <title>Час на мову — Навчальний простір</title>
 
     <!-- Підключення шрифту Jura -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -197,32 +197,44 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 14px;
-            gap: 15px;
+            gap: 12px;
             background: var(--card);
-            padding: 18px 20px;
+            padding: 16px 18px;
             border-radius: 12px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.08);
         }
 
-        header h1 {
-            font-size: 1.42rem;
+        .brand-title-block h1 {
+            font-size: 1.55rem;
             font-weight: 700;
             color: var(--primary);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            line-height: 1.15;
+        }
+
+        .brand-subtitle {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--muted);
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            margin-top: 2px;
         }
 
         .header-top-row {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 10px;
-            margin-top: 6px;
+            gap: 8px;
+            margin-top: 8px;
         }
 
         .sync-status {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: 700;
             padding: 4px 10px;
             border-radius: 20px;
@@ -238,21 +250,6 @@
         .sync-status.error {
             background: var(--danger-bg);
             color: var(--danger);
-        }
-
-        .lock-btn {
-            background: #f1f5f9;
-            border: 1px solid var(--border);
-            color: var(--text);
-            font-size: 0.82rem;
-            font-weight: 700;
-            padding: 4px 10px;
-            border-radius: 20px;
-            cursor: pointer;
-        }
-
-        .lock-btn:hover {
-            background: #e2e8f0;
         }
 
         .month-switcher {
@@ -455,7 +452,7 @@
         .card {
             background: var(--card);
             border-radius: 12px;
-            padding: 18px;
+            padding: 16px;
             margin-bottom: 24px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.08);
         }
@@ -875,8 +872,8 @@
             display: flex;
             flex-direction: column;
             gap: 10px;
-            margin-bottom: 16px;
-            padding-bottom: 14px;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
             border-bottom: 1px solid var(--border);
         }
 
@@ -1011,7 +1008,7 @@
         }
 
         .day-timeline-body {
-            padding: 10px;
+            padding: 8px;
             display: flex;
             flex-direction: column;
             gap: 10px;
@@ -1053,18 +1050,18 @@
         }
 
         .slot-students-list {
-            padding: 7px;
+            padding: 6px;
             display: flex;
             flex-direction: column;
             gap: 6px;
         }
 
-        /* Дворядкова компактна картка учня у розкладі */
+        /* Дворядкова компактна картка учня у розкладі (повністю вміщується на iPhone) */
         .sched-student-item {
             display: flex;
             flex-direction: column;
-            gap: 6px;
-            padding: 8px 10px;
+            gap: 5px;
+            padding: 7px 8px;
             border-radius: 9px;
             background: #f8fafc;
             border: 1px solid #e2e8f0;
@@ -1094,12 +1091,12 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
         }
 
         .sched-student-name {
             font-weight: 700;
-            font-size: 0.98rem;
+            font-size: 0.96rem;
             color: var(--text);
             line-height: 1.2;
             word-break: break-word;
@@ -1116,8 +1113,8 @@
         .mini-icon-btn {
             border: none;
             border-radius: 6px;
-            padding: 4px 7px;
-            font-size: 0.78rem;
+            padding: 3px 6px;
+            font-size: 0.76rem;
             cursor: pointer;
             line-height: 1;
             transition: 0.15s;
@@ -1141,37 +1138,33 @@
             background: #fecaca;
         }
 
-        /* Рядок 2: Усі параметри та кнопка оплати в один компактний рядок */
+        /* Рядок 2: Усі параметри та кнопка оплати в один компактний рядок без обрізання */
         .sched-card-bottom {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 4px;
-            flex-wrap: nowrap;
-            overflow-x: auto;
-            scrollbar-width: none;
-        }
-
-        .sched-card-bottom::-webkit-scrollbar {
-            display: none;
+            width: 100%;
         }
 
         .sched-meta-inline {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
-            flex-shrink: 0;
+            gap: 3px;
+            min-width: 0;
+            flex-shrink: 1;
         }
 
         .sched-card-bottom .badge {
-            padding: 2px 7px;
-            font-size: 0.73rem;
+            padding: 2px 5px;
+            font-size: 0.68rem;
+            letter-spacing: -0.01em;
         }
 
         .mini-tag {
-            font-size: 0.72rem;
+            font-size: 0.68rem;
             font-weight: 700;
-            padding: 2px 6px;
+            padding: 2px 5px;
             border-radius: 5px;
             background: #ffffff;
             border: 1px solid var(--border);
@@ -1181,13 +1174,14 @@
 
         .sched-pay-pill {
             border: none;
-            border-radius: 14px;
-            padding: 3px 8px;
-            font-size: 0.73rem;
+            border-radius: 12px;
+            padding: 2px 7px;
+            font-size: 0.69rem;
             font-weight: 700;
             cursor: pointer;
             white-space: nowrap;
             flex-shrink: 0;
+            margin-left: auto;
             transition: 0.15s;
         }
 
@@ -1398,7 +1392,7 @@
 <div class="pin-lock-screen" id="pinLockScreen">
     <div class="pin-card">
         <div class="pin-logo">🔐</div>
-        <h2>Час на мову</h2>
+        <h2>ЧАС НА МОВУ</h2>
         <p>Введіть PIN-код для доступу до бази</p>
 
         <div class="pin-dots" id="pinDots">
@@ -1432,11 +1426,11 @@
 <!-- Основний інтерфейс -->
 <div class="container locked" id="mainAppContainer">
     <header>
-        <div>
-            <h1>Час на мову — Облік учнів, фінанси та графік</h1>
+        <div class="brand-title-block">
+            <h1>ЧАС НА МОВУ</h1>
+            <div class="brand-subtitle">НАВЧАЛЬНИЙ ПРОСТІР</div>
             <div class="header-top-row">
                 <div id="syncStatus" class="sync-status">🔄 Підключення до спільної бази...</div>
-                <button type="button" class="lock-btn" onclick="lockApp()" title="Заблокувати доступ">🔒 Вийти</button>
             </div>
         </div>
 
@@ -1630,7 +1624,6 @@
         <div class="card">
             <h2>
                 <span>🕒 Графік занять</span>
-                <span class="title-month-tag">Оплати: <span class="current-month-inline"></span></span>
             </h2>
 
             <!-- Панель керування розкладом: дні тижня + швидкі фільтри -->
@@ -1854,14 +1847,14 @@
         // Нижній підпис
         ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
         ctx.font = 'bold 26px Arial, sans-serif';
-        ctx.fillText('ОБЛІК • ФІНАНСИ • ГРАФІК', 256, 385);
+        ctx.fillText('НАВЧАЛЬНИЙ ПРОСТІР', 256, 385);
 
         const pngDataUrl = canvas.toDataURL('image/png');
         document.getElementById('appleTouchIcon').setAttribute('href', pngDataUrl);
         document.getElementById('favIcon').setAttribute('href', pngDataUrl);
 
         const manifestObj = {
-            name: 'Час на мову — Облік учнів',
+            name: 'Час на мову — Навчальний простір',
             short_name: 'Час на мову',
             start_url: window.location.href,
             display: 'standalone',
@@ -1941,14 +1934,6 @@
                 loadFromFirebase(true);
             }, 5000);
         }
-    }
-
-    function lockApp() {
-        enteredPin = '';
-        updatePinDots(false);
-        document.getElementById('pinErrorMsg').textContent = '';
-        document.getElementById('mainAppContainer').classList.add('locked');
-        document.getElementById('pinLockScreen').classList.remove('hidden');
     }
 
     // Підтримка введення PIN з фізичної клавіатури комп'ютера
