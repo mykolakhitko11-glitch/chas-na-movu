@@ -1,4 +1,19 @@
-<<!DOCTYPE html>
+Ось перелік усіх внесених змін згідно з твоїми правками:
+ * Шапка та футер сторінки:
+   * Вирівняв заголовок «ЧАС НА МОВУ» та підзаголовок «НАВЧАЛЬНИЙ ПРОСТІР» по центру.
+   * Переніс статус підключення спільної бази (🟢 Спільна база підключена...) із верхньої шапки в самий низ сторінки (у компактний нижній блок).
+ * Розділ «Фінансовий підсумок»:
+   * Прибрав синій бейдж із назвою місяця (Грудень 2026) біля заголовка «Фінансовий підсумок».
+   * Змінив заголовок зеленого блоку з «Надходження за обраний день» на «💵 Оплати за день».
+   * Прибрав кнопку «Сьогодні» біля поля вибору дати та саме слово «Сьогодні» у підписах над сумою та в повідомленні про відсутність оплат (тепер відображається просто дата, наприклад 09.12.2026).
+   * Додав згортання списку учнів, які оплатили за обраний день: одразу відображаються не більше 4-х учнів, а решта ховається під кнопку розгортання списку.
+ * Картки учнів у розділі «Графік занять»:
+   * Прибрав текстові слова («Оплачено», «Борг», «Безкошт.») і дату з кнопки статусу оплати в розкладі та замінив їх на компактні значки:
+     * Оплачено: ₴ на зеленому фоні;
+     * Не оплачено (борг): ₴ на червоному фоні;
+     * Безкоштовно: 🎁 на блакитному фоні.
+Нижче — повний готовий код з усіма виправленнями:
+<!DOCTYPE html>
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
@@ -193,15 +208,20 @@
 
         header {
             display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
+            flex-direction: column;
             align-items: center;
+            text-align: center;
             margin-bottom: 14px;
             gap: 12px;
             background: var(--card);
             padding: 16px 18px;
             border-radius: 12px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .brand-title-block {
+            width: 100%;
+            text-align: center;
         }
 
         .brand-title-block h1 {
@@ -222,24 +242,24 @@
             margin-top: 2px;
         }
 
-        .header-top-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px;
+        .footer-sync-bar {
             margin-top: 8px;
+            margin-bottom: 16px;
+            text-align: center;
         }
 
         .sync-status {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 6px;
             font-size: 0.82rem;
             font-weight: 700;
-            padding: 4px 10px;
+            padding: 6px 14px;
             border-radius: 20px;
-            background: #f8fafc;
+            background: var(--card);
             color: var(--muted);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
         }
 
         .sync-status.online {
@@ -1170,28 +1190,29 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 4px;
+            gap: 6px;
             width: 100%;
         }
 
         .sched-meta-inline {
             display: inline-flex;
             align-items: center;
-            gap: 3px;
+            gap: 4px;
             min-width: 0;
             flex-shrink: 1;
+            flex-wrap: wrap;
         }
 
         .sched-card-bottom .badge {
-            padding: 2px 5px;
-            font-size: 0.68rem;
+            padding: 2px 6px;
+            font-size: 0.7rem;
             letter-spacing: -0.01em;
         }
 
         .mini-tag {
-            font-size: 0.68rem;
+            font-size: 0.7rem;
             font-weight: 700;
-            padding: 2px 5px;
+            padding: 2px 6px;
             border-radius: 5px;
             background: #ffffff;
             border: 1px solid var(--border);
@@ -1199,32 +1220,45 @@
             white-space: nowrap;
         }
 
-        .sched-pay-pill {
-            border: none;
-            border-radius: 12px;
-            padding: 2px 7px;
-            font-size: 0.69rem;
+        /* Компактний індикатор оплати у розкладі (лише значок) */
+        .sched-pay-icon {
+            border: 1px solid transparent;
+            border-radius: 9px;
+            width: 28px;
+            height: 26px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.92rem;
             font-weight: 700;
             cursor: pointer;
-            white-space: nowrap;
             flex-shrink: 0;
             margin-left: auto;
             transition: 0.15s;
+            line-height: 1;
         }
 
-        .sched-pay-pill.paid {
+        .sched-pay-icon:active {
+            transform: scale(0.92);
+        }
+
+        .sched-pay-icon.paid {
             background: var(--success-bg);
             color: var(--success);
+            border-color: #86efac;
         }
 
-        .sched-pay-pill.unpaid {
+        .sched-pay-icon.unpaid {
             background: var(--danger-bg);
             color: var(--danger);
+            border-color: #fca5a5;
         }
 
-        .sched-pay-pill.free {
+        .sched-pay-icon.free {
             background: var(--free-bg);
             color: var(--free);
+            border-color: #7dd3fc;
+            font-size: 0.85rem;
         }
 
         .empty-day-box {
@@ -1335,21 +1369,6 @@
             background: #ffffff;
         }
 
-        .daily-today-btn {
-            padding: 6px 10px;
-            border-radius: 8px;
-            border: 1px solid #86efac;
-            background: #ffffff;
-            color: #15803d;
-            font-size: 0.82rem;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .daily-today-btn:hover {
-            background: #dcfce7;
-        }
-
         .daily-income-summary {
             display: flex;
             flex-wrap: wrap;
@@ -1405,6 +1424,29 @@
             font-weight: 700;
             color: var(--success);
             white-space: nowrap;
+        }
+
+        .daily-expand-wrap {
+            margin-top: 8px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .btn-daily-expand {
+            width: 100%;
+            padding: 8px 12px;
+            background: #ffffff;
+            color: #15803d;
+            border: 1px solid #86efac;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .btn-daily-expand:hover {
+            background: #dcfce7;
         }
 
         .daily-empty-note {
@@ -1574,9 +1616,6 @@
         <div class="brand-title-block">
             <h1>ЧАС НА МОВУ</h1>
             <div class="brand-subtitle">НАВЧАЛЬНИЙ ПРОСТІР</div>
-            <div class="header-top-row">
-                <div id="syncStatus" class="sync-status">🔄 Підключення до спільної бази...</div>
-            </div>
         </div>
 
         <div class="month-switcher" title="Оберіть місяць для обліку оплат">
@@ -1795,18 +1834,16 @@
         <div class="card">
             <h2>
                 <span>💰 Фінансовий підсумок</span>
-                <span class="title-month-tag"><span class="current-month-inline"></span></span>
             </h2>
 
             <!-- Денний підсумок оплат -->
             <div class="daily-income-panel">
                 <div class="daily-income-header">
-                    <div class="daily-income-title">💵 Надходження за обраний день</div>
+                    <div class="daily-income-title">💵 Оплати за день</div>
                     <div class="daily-date-controls">
                         <button type="button" class="month-nav-btn" onclick="changeReportDate(-1)" title="Попередній день">◀</button>
                         <input type="date" id="reportDateInput" onchange="onReportDateChange()">
                         <button type="button" class="month-nav-btn" onclick="changeReportDate(1)" title="Наступний день">▶</button>
-                        <button type="button" class="daily-today-btn" onclick="setReportDateToday()">Сьогодні</button>
                     </div>
                 </div>
                 <div id="dailyIncomeContent"></div>
@@ -1832,6 +1869,11 @@
             </div>
         </div>
     </section>
+
+    <!-- Нижній статус підключення до спільної бази -->
+    <footer class="footer-sync-bar">
+        <div id="syncStatus" class="sync-status">🔄 Підключення до спільної бази...</div>
+    </footer>
 </div>
 
 <!-- Модальне вікно редагування учня -->
@@ -1934,6 +1976,7 @@
         'Надя': 250  // Фіксована оплата Наді за 1 оплачену дитину в місяць
     };
     const INITIAL_VISIBLE_LIMIT = 10;
+    const DAILY_PAYMENTS_VISIBLE_LIMIT = 4;
 
     // Локальна дата у форматі YYYY-MM-DD
     function getLocalDateISO(dateObj = new Date()) {
@@ -1950,13 +1993,6 @@
         return `${parts[2]}.${parts[1]}.${parts[0]}`;
     }
 
-    function formatDateShortUkr(isoDate) {
-        if (!isoDate || typeof isoDate !== 'string' || !isoDate.includes('-')) return '';
-        const parts = isoDate.split('-');
-        if (parts.length !== 3) return isoDate;
-        return `${parts[2]}.${parts[1]}`;
-    }
-
     // Визначення поточного дня тижня для розкладу
     function getTodayDayCode() {
         const map = { 1: 'Пн', 2: 'Вт', 3: 'Ср', 4: 'Чт', 5: 'Пт', 6: 'Сб' };
@@ -1971,6 +2007,7 @@
     let activeTeacherTab = 'all';
     let activePaymentTab = 'all';
     let isListExpanded = false;
+    let isDailyPaymentsExpanded = false;
     let selectedReportDate = getLocalDateISO();
 
     // Стан фільтрів розкладу
@@ -2228,6 +2265,7 @@
         const base = selectedReportDate ? new Date(selectedReportDate + 'T12:00:00') : new Date();
         base.setDate(base.getDate() + deltaDays);
         selectedReportDate = getLocalDateISO(base);
+        isDailyPaymentsExpanded = false;
         document.getElementById('reportDateInput').value = selectedReportDate;
         renderFinance();
     }
@@ -2236,14 +2274,14 @@
         const val = document.getElementById('reportDateInput').value;
         if (val) {
             selectedReportDate = val;
+            isDailyPaymentsExpanded = false;
             renderFinance();
         }
     }
 
-    function setReportDateToday() {
-        selectedReportDate = getLocalDateISO();
-        document.getElementById('reportDateInput').value = selectedReportDate;
-        renderFinance();
+    function toggleDailyPaymentsExpand() {
+        isDailyPaymentsExpanded = !isDailyPaymentsExpanded;
+        renderDailyIncome();
     }
 
     function normalizePaymentStatus(rawValue) {
@@ -2594,12 +2632,9 @@
         return '❌ Не оплачено';
     }
 
-    function getShortPaymentText(status, paidDate = '') {
-        if (status === 'paid') {
-            return paidDate ? `✅ ${formatDateShortUkr(paidDate)}` : '✅ Оплачено';
-        }
-        if (status === 'free') return '🎁 Безкошт.';
-        return '❌ Борг';
+    function getSchedulePaymentIcon(status) {
+        if (status === 'free') return '🎁';
+        return '₴';
     }
 
     function setTeacherTab(teacherVal) {
@@ -2720,16 +2755,17 @@
 
         dailyEntries.sort((a, b) => (a.name || '').localeCompare((b.name || '').trim(), 'uk', { sensitivity: 'base' }));
 
-        const isToday = targetDate === getLocalDateISO();
-        const dateLabel = isToday
-            ? `Сьогодні (${formatDateUkr(targetDate)})`
-            : formatDateUkr(targetDate);
+        const dateLabel = formatDateUkr(targetDate);
+        const shouldCollapseDaily = !isDailyPaymentsExpanded && dailyEntries.length > DAILY_PAYMENTS_VISIBLE_LIMIT;
+        const visibleDailyEntries = shouldCollapseDaily
+            ? dailyEntries.slice(0, DAILY_PAYMENTS_VISIBLE_LIMIT)
+            : dailyEntries;
 
         let listHtml = '';
         if (dailyEntries.length === 0) {
             listHtml = `<div class="daily-empty-note">За ${dateLabel} відміток про оплату ще немає</div>`;
         } else {
-            listHtml = `<div class="daily-payments-list">` + dailyEntries.map(item => `
+            listHtml = `<div class="daily-payments-list">` + visibleDailyEntries.map(item => `
                 <div class="daily-payment-row">
                     <div class="daily-payment-left">
                         <strong>${escapeHtml(item.name)}</strong>
@@ -2740,6 +2776,20 @@
                     <div class="daily-payment-sum">+ ${formatMoney(item.price)}</div>
                 </div>
             `).join('') + `</div>`;
+
+            if (dailyEntries.length > DAILY_PAYMENTS_VISIBLE_LIMIT) {
+                const hiddenCnt = dailyEntries.length - DAILY_PAYMENTS_VISIBLE_LIMIT;
+                const toggleBtnText = isDailyPaymentsExpanded
+                    ? `🔼 Згорнути список (показати перших ${DAILY_PAYMENTS_VISIBLE_LIMIT})`
+                    : `🔽 Показати всіх учнів (ще ${hiddenCnt})`;
+                listHtml += `
+                    <div class="daily-expand-wrap">
+                        <button type="button" class="btn-daily-expand" onclick="toggleDailyPaymentsExpand()">
+                            ${toggleBtnText}
+                        </button>
+                    </div>
+                `;
+            }
         }
 
         document.getElementById('dailyIncomeContent').innerHTML = `
@@ -3085,6 +3135,9 @@
                         const status = getStudentPaymentStatus(st, selectedMonth);
                         const paidDate = status === 'paid' ? getStudentPaymentDate(st, selectedMonth) : '';
                         const courseClass = getCourseShortClass(st.course);
+                        const statusTooltip = status === 'paid'
+                            ? (paidDate ? `Оплачено (${formatDateUkr(paidDate)})` : 'Оплачено')
+                            : (status === 'free' ? 'Безкоштовно' : 'Не оплачено');
 
                         contentHtml += `
                             <div class="sched-student-item ${courseClass}">
@@ -3102,10 +3155,11 @@
                                         ${st.teacher ? `<span class="mini-tag">👩‍🏫 ${escapeHtml(st.teacher)}</span>` : ''}
                                     </div>
                                     <button type="button"
-                                        class="sched-pay-pill ${status}"
+                                        class="sched-pay-icon ${status}"
                                         onclick="togglePayment(${st.id})"
-                                        title="${paidDate ? 'Оплачено: ' + formatDateUkr(paidDate) : 'Натисніть, щоб змінити статус оплати'}">
-                                        ${getShortPaymentText(status, paidDate)}
+                                        aria-label="${statusTooltip}"
+                                        title="${statusTooltip}">
+                                        ${getSchedulePaymentIcon(status)}
                                     </button>
                                 </div>
                             </div>
