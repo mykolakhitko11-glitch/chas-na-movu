@@ -677,6 +677,20 @@
             align-items: center;
         }
 
+        .pay-cell-wrap {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 3px;
+        }
+
+        .pay-date-sub {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--success);
+            padding-left: 6px;
+        }
+
         /* Мобільні компактні картки учнів у списку */
         .mobile-students-list {
             display: none;
@@ -738,6 +752,21 @@
         .smc-schedule {
             font-size: 0.86rem;
             color: var(--muted);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .smc-paid-date {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--success);
+            background: #f0fdf4;
+            padding: 2px 8px;
+            border-radius: 10px;
+            border: 1px solid #bbf7d0;
         }
 
         .smc-bottom {
@@ -1056,7 +1085,7 @@
             gap: 6px;
         }
 
-        /* Дворядкова компактна картка учня у розкладі (повністю вміщується на iPhone) */
+        /* Дворядкова компактна картка учня у розкладі */
         .sched-student-item {
             display: flex;
             flex-direction: column;
@@ -1086,7 +1115,6 @@
             border-left-color: var(--prep-accent);
         }
 
-        /* Рядок 1: Ім'я зліва + кнопки редагування та видалення справа у верхньому кутку */
         .sched-card-top {
             display: flex;
             justify-content: space-between;
@@ -1138,7 +1166,6 @@
             background: #fecaca;
         }
 
-        /* Рядок 2: Усі параметри та кнопка оплати в один компактний рядок без обрізання */
         .sched-card-bottom {
             display: flex;
             align-items: center;
@@ -1268,6 +1295,124 @@
             font-weight: 600;
             color: var(--muted);
             margin-top: 4px;
+        }
+
+        /* Денний звіт надходжень */
+        .daily-income-panel {
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 18px;
+        }
+
+        .daily-income-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .daily-income-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #166534;
+        }
+
+        .daily-date-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .daily-date-controls input[type="date"] {
+            padding: 6px 10px;
+            font-size: 0.88rem;
+            border-color: #86efac;
+            background: #ffffff;
+        }
+
+        .daily-today-btn {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid #86efac;
+            background: #ffffff;
+            color: #15803d;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .daily-today-btn:hover {
+            background: #dcfce7;
+        }
+
+        .daily-income-summary {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: #ffffff;
+            border: 1px solid #bbf7d0;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+        }
+
+        .daily-income-amount {
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        .daily-income-count {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .daily-payments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .daily-payment-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            border: 1px solid #dcfce7;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.88rem;
+        }
+
+        .daily-payment-left {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .daily-payment-sum {
+            font-weight: 700;
+            color: var(--success);
+            white-space: nowrap;
+        }
+
+        .daily-empty-note {
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: var(--muted);
+            text-align: center;
+            padding: 8px 0 2px;
         }
 
         .teachers-earnings-title {
@@ -1652,6 +1797,21 @@
                 <span>💰 Фінансовий підсумок</span>
                 <span class="title-month-tag"><span class="current-month-inline"></span></span>
             </h2>
+
+            <!-- Денний підсумок оплат -->
+            <div class="daily-income-panel">
+                <div class="daily-income-header">
+                    <div class="daily-income-title">💵 Надходження за обраний день</div>
+                    <div class="daily-date-controls">
+                        <button type="button" class="month-nav-btn" onclick="changeReportDate(-1)" title="Попередній день">◀</button>
+                        <input type="date" id="reportDateInput" onchange="onReportDateChange()">
+                        <button type="button" class="month-nav-btn" onclick="changeReportDate(1)" title="Наступний день">▶</button>
+                        <button type="button" class="daily-today-btn" onclick="setReportDateToday()">Сьогодні</button>
+                    </div>
+                </div>
+                <div id="dailyIncomeContent"></div>
+            </div>
+
             <div class="finance-grid" id="financeSummaryCards"></div>
             <div class="teachers-earnings-title">👩‍🏫 Розподіл заробітку за оплачені заняття (<span class="current-month-inline"></span>)</div>
             <div class="teachers-earnings-grid" id="teachersEarningsGrid"></div>
@@ -1775,6 +1935,28 @@
     };
     const INITIAL_VISIBLE_LIMIT = 10;
 
+    // Локальна дата у форматі YYYY-MM-DD
+    function getLocalDateISO(dateObj = new Date()) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function formatDateUkr(isoDate) {
+        if (!isoDate || typeof isoDate !== 'string' || !isoDate.includes('-')) return '';
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        return `${parts[2]}.${parts[1]}.${parts[0]}`;
+    }
+
+    function formatDateShortUkr(isoDate) {
+        if (!isoDate || typeof isoDate !== 'string' || !isoDate.includes('-')) return '';
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        return `${parts[2]}.${parts[1]}`;
+    }
+
     // Визначення поточного дня тижня для розкладу
     function getTodayDayCode() {
         const map = { 1: 'Пн', 2: 'Вт', 3: 'Ср', 4: 'Чт', 5: 'Пт', 6: 'Сб' };
@@ -1789,6 +1971,7 @@
     let activeTeacherTab = 'all';
     let activePaymentTab = 'all';
     let isListExpanded = false;
+    let selectedReportDate = getLocalDateISO();
 
     // Стан фільтрів розкладу
     let activeScheduleDay = TODAY_DAY_CODE;
@@ -1927,6 +2110,7 @@
     function unlockApp() {
         document.getElementById('pinLockScreen').classList.add('hidden');
         document.getElementById('mainAppContainer').classList.remove('locked');
+        document.getElementById('reportDateInput').value = selectedReportDate;
         updateMonthUI();
         loadFromFirebase(false);
         if (!syncTimer) {
@@ -2039,6 +2223,29 @@
         }
     }
 
+    // Керування датою для звіту денних надходжень
+    function changeReportDate(deltaDays) {
+        const base = selectedReportDate ? new Date(selectedReportDate + 'T12:00:00') : new Date();
+        base.setDate(base.getDate() + deltaDays);
+        selectedReportDate = getLocalDateISO(base);
+        document.getElementById('reportDateInput').value = selectedReportDate;
+        renderFinance();
+    }
+
+    function onReportDateChange() {
+        const val = document.getElementById('reportDateInput').value;
+        if (val) {
+            selectedReportDate = val;
+            renderFinance();
+        }
+    }
+
+    function setReportDateToday() {
+        selectedReportDate = getLocalDateISO();
+        document.getElementById('reportDateInput').value = selectedReportDate;
+        renderFinance();
+    }
+
     function normalizePaymentStatus(rawValue) {
         if (rawValue === 'free') return 'free';
         if (rawValue === 'paid' || rawValue === true) return 'paid';
@@ -2061,7 +2268,14 @@
         return 'unpaid';
     }
 
-    function setStudentPaymentStatus(student, monthKey, status) {
+    function getStudentPaymentDate(student, monthKey = selectedMonth) {
+        if (student.paymentDates && typeof student.paymentDates === 'object') {
+            return student.paymentDates[monthKey] || '';
+        }
+        return '';
+    }
+
+    function setStudentPaymentStatus(student, monthKey, status, customDate = null) {
         const normalized = normalizePaymentStatus(status);
         if (!student.payments || typeof student.payments !== 'object') {
             student.payments = {};
@@ -2069,7 +2283,23 @@
                 student.payments[INITIAL_MONTH_KEY] = normalizePaymentStatus(student.paid);
             }
         }
+        if (!student.paymentDates || typeof student.paymentDates !== 'object') {
+            student.paymentDates = {};
+        }
+
+        const prevStatus = getStudentPaymentStatus(student, monthKey);
         student.payments[monthKey] = normalized;
+
+        if (normalized === 'paid') {
+            if (customDate) {
+                student.paymentDates[monthKey] = customDate;
+            } else if (prevStatus !== 'paid' || !student.paymentDates[monthKey]) {
+                student.paymentDates[monthKey] = getLocalDateISO();
+            }
+        } else {
+            delete student.paymentDates[monthKey];
+        }
+
         if (monthKey === INITIAL_MONTH_KEY) {
             student.paid = normalized === 'free' ? 'free' : (normalized === 'paid');
         }
@@ -2219,7 +2449,8 @@
             paid: selectedMonth === INITIAL_MONTH_KEY ? (status === 'free' ? 'free' : status === 'paid') : false,
             payments: {
                 [selectedMonth]: status
-            }
+            },
+            paymentDates: status === 'paid' ? { [selectedMonth]: getLocalDateISO() } : {}
         };
 
         students.push(newStudent);
@@ -2363,8 +2594,10 @@
         return '❌ Не оплачено';
     }
 
-    function getShortPaymentText(status) {
-        if (status === 'paid') return '✅ Оплачено';
+    function getShortPaymentText(status, paidDate = '') {
+        if (status === 'paid') {
+            return paidDate ? `✅ ${formatDateShortUkr(paidDate)}` : '✅ Оплачено';
+        }
         if (status === 'free') return '🎁 Безкошт.';
         return '❌ Борг';
     }
@@ -2452,7 +2685,78 @@
         });
     }
 
+    function renderDailyIncome() {
+        const targetDate = selectedReportDate || getLocalDateISO();
+        const inputEl = document.getElementById('reportDateInput');
+        if (inputEl && inputEl.value !== targetDate) {
+            inputEl.value = targetDate;
+        }
+
+        const dailyEntries = [];
+        let dailySum = 0;
+
+        students.forEach(s => {
+            const price = getStudentPrice(s);
+            const teacher = getStudentTeacher(s);
+
+            if (s.payments && typeof s.payments === 'object') {
+                Object.keys(s.payments).forEach(monthKey => {
+                    if (normalizePaymentStatus(s.payments[monthKey]) === 'paid') {
+                        const pDate = getStudentPaymentDate(s, monthKey);
+                        if (pDate === targetDate) {
+                            dailyEntries.push({
+                                name: s.name,
+                                teacher,
+                                course: s.course,
+                                price,
+                                monthKey
+                            });
+                            dailySum += price;
+                        }
+                    }
+                });
+            }
+        });
+
+        dailyEntries.sort((a, b) => (a.name || '').localeCompare((b.name || '').trim(), 'uk', { sensitivity: 'base' }));
+
+        const isToday = targetDate === getLocalDateISO();
+        const dateLabel = isToday
+            ? `Сьогодні (${formatDateUkr(targetDate)})`
+            : formatDateUkr(targetDate);
+
+        let listHtml = '';
+        if (dailyEntries.length === 0) {
+            listHtml = `<div class="daily-empty-note">За ${dateLabel} відміток про оплату ще немає</div>`;
+        } else {
+            listHtml = `<div class="daily-payments-list">` + dailyEntries.map(item => `
+                <div class="daily-payment-row">
+                    <div class="daily-payment-left">
+                        <strong>${escapeHtml(item.name)}</strong>
+                        <span class="teacher-pill">👩‍🏫 ${escapeHtml(item.teacher)}</span>
+                        ${getCourseCompactBadge(item.course)}
+                        <span class="mini-tag">за ${formatMonthUkr(item.monthKey)}</span>
+                    </div>
+                    <div class="daily-payment-sum">+ ${formatMoney(item.price)}</div>
+                </div>
+            `).join('') + `</div>`;
+        }
+
+        document.getElementById('dailyIncomeContent').innerHTML = `
+            <div class="daily-income-summary">
+                <div>
+                    <div style="font-size:0.82rem; font-weight:700; color:var(--muted);">Сума оплат за ${dateLabel}</div>
+                    <div class="daily-income-amount">${formatMoney(dailySum)}</div>
+                </div>
+                <div class="daily-income-count">Оплат за день: <strong>${dailyEntries.length}</strong></div>
+            </div>
+            ${listHtml}
+        `;
+    }
+
     function renderFinance() {
+        renderDailyIncome();
+
         let totalPaid = 0;
         let totalDebt = 0;
 
@@ -2587,6 +2891,7 @@
 
         visibleStudents.forEach(s => {
             const status = getStudentPaymentStatus(s, selectedMonth);
+            const paidDate = status === 'paid' ? getStudentPaymentDate(s, selectedMonth) : '';
             const price = status === 'free' ? 0 : getStudentPrice(s);
             const grade = getStudentGrade(s);
             const teacher = getStudentTeacher(s);
@@ -2603,9 +2908,12 @@
                 <td><span class="price-tag">${priceDisplay}</span></td>
                 <td><strong>${daysList}</strong> о <strong>${s.time}</strong></td>
                 <td>
-                    <button class="pay-toggle ${status}" onclick="togglePayment(${s.id})" title="Натисніть, щоб змінити статус">
-                        ${getPaymentButtonText(status)}
-                    </button>
+                    <div class="pay-cell-wrap">
+                        <button class="pay-toggle ${status}" onclick="togglePayment(${s.id})" title="Натисніть, щоб змінити статус">
+                            ${getPaymentButtonText(status)}
+                        </button>
+                        ${paidDate ? `<span class="pay-date-sub">📅 ${formatDateUkr(paidDate)}</span>` : ''}
+                    </div>
                 </td>
                 <td>
                     <div class="actions-cell">
@@ -2630,7 +2938,8 @@
                     ${getCourseBadge(s.course)}
                 </div>
                 <div class="smc-schedule">
-                    📅 <strong>${daysList}</strong> о <strong>${s.time}</strong>
+                    <span>📅 <strong>${daysList}</strong> о <strong>${s.time}</strong></span>
+                    ${paidDate ? `<span class="smc-paid-date">Оплачено: ${formatDateUkr(paidDate)}</span>` : ''}
                 </div>
                 <div class="smc-bottom">
                     <button class="pay-toggle ${status}" onclick="togglePayment(${s.id})">
@@ -2774,6 +3083,7 @@
 
                     group.forEach(st => {
                         const status = getStudentPaymentStatus(st, selectedMonth);
+                        const paidDate = status === 'paid' ? getStudentPaymentDate(st, selectedMonth) : '';
                         const courseClass = getCourseShortClass(st.course);
 
                         contentHtml += `
@@ -2794,8 +3104,8 @@
                                     <button type="button"
                                         class="sched-pay-pill ${status}"
                                         onclick="togglePayment(${st.id})"
-                                        title="Натисніть, щоб змінити статус оплати">
-                                        ${getShortPaymentText(status)}
+                                        title="${paidDate ? 'Оплачено: ' + formatDateUkr(paidDate) : 'Натисніть, щоб змінити статус оплати'}">
+                                        ${getShortPaymentText(status, paidDate)}
                                     </button>
                                 </div>
                             </div>
@@ -2854,6 +3164,7 @@
 
         const rows = sorted.map((s, index) => {
             const status = getStudentPaymentStatus(s, selectedMonth);
+            const paidDate = status === 'paid' ? getStudentPaymentDate(s, selectedMonth) : '';
             const statusText = status === 'paid' ? 'Оплачено' : (status === 'free' ? 'Безкоштовно' : 'Не оплачено');
             return {
                 '№': index + 1,
@@ -2864,7 +3175,8 @@
                 'Вартість (грн)': status === 'free' ? 0 : getStudentPrice(s),
                 'Дні навчання': Array.isArray(s.days) ? s.days.join(', ') : '',
                 'Час': s.time,
-                [`Оплата (${monthName})`]: statusText
+                [`Оплата (${monthName})`]: statusText,
+                'Дата оплати': paidDate ? formatDateUkr(paidDate) : ''
             };
         });
 
@@ -2878,7 +3190,8 @@
             { wch: 16 },
             { wch: 18 },
             { wch: 10 },
-            { wch: 22 }
+            { wch: 22 },
+            { wch: 16 }
         ];
 
         const workbook = XLSX.utils.book_new();
