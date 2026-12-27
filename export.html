@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Час на мову — Експорт / Копія</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jura:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="apple-touch-icon" id="appleTouchIcon">
+    <link rel="icon" id="favIcon">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+<div class="container locked" id="mainAppContainer">
+    <section class="card">
+        <h2>📁 Експорт та резервне копіювання</h2>
+        <div class="bottom-actions">
+            <button class="btn btn-excel" onclick="exportToExcel()">📊 Завантажити в Excel (<span class="current-month-inline"></span>)</button>
+            <button class="btn btn-outline" onclick="exportData()">⬇️ Резервна копія (.json)</button>
+            <label class="btn btn-outline" style="margin:0; cursor:pointer;">
+                ⬆️ Завантажити копію
+                <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+            </label>
+        </div>
+    </section>
+</div>
+
+<script src="common.js"></script>
+<script>
+    function exportToExcel() {
+        if (students.length === 0) {
+            alert('Список учнів порожній — нічого експортувати.');
+            return;
+        }
+
+        const sorted = sortStudentsAlphabetically(students);
+        const monthName = formatMonthUkr(selectedMonth);
+
+        const rows = sorted.map((s, index) => {
+            const status = getStudentPaymentStatus(s, selectedMonth);
+            const paidDate = status === 'paid' ? getStudentPaymentDate(s, selectedMonth) : '';
+            const statusText = status === 'paid' ? 'Оплачено' : (status === 'free' ? 'Безкоштовно' : 'Не оплачено');
+            return {
+                '№': index + 1,
+                'Учень': s.name,
+                'Клас': getStudentGrade(s),
+                'Викладач': getStudentTeacher(s),
+                'Курс': s.course,
+                'Вартість (грн)': status === 'free' ? 0 : getStudentPrice(s),
+                'Дні навчання': Array.isArray(s.days) ? s.days.join(', ') : '',
+                'Час': s.time,
+                [`Оплата (${monthName})`]: statusText,
+                'Дата оплати': paidDate ? formatDateUkr(paidDate) : ''
+            };
+        });
+
+        const worksheet = XLSX.utils.json_to_sheet(rows);
+        worksheet['!cols'] = [
+            { wch: 5 }, { wch: 28 }, { wch: 15 }, { wch: 16 }, { wch: 24 },
+            { wch: 16 }, { wch: 18 }, { wch: 10 }, { wch: 22 }, { wch: 16 }
+        ];
+
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'Учні');
+        XLSX.writeFile(workbook, `Учні_Час_на_мову_${selectedMonth}.xlsx`);
+    }
+
+    function exportData() {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(students, null, 2));
+        const downloadAnchor = document.createElement('a');
+        const date = new Date().toISOString().slice(0, 10);
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", `uchni_chas_na_movu_${date}.json`);
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+    }
+
+    async function importData(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = async function(e) {
+            try {
+                const imported = JSON.parse(e.target.result);
+                if (Array.isArray(imported)) {
+                    students = imported;
+                    await saveToFirebase();
+                    alert('Базу учнів успішно завантажено у спільну базу!');
+                } else {
+                    alert('Невірний формат файлу.');
+                }
+            } catch (err) {
+                alert('Помилка читання файлу.');
+            }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+    }
+
+    initApp('export', null);
+</script>
+</body>
+</html>
