@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Час на мову — Графік занять</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jura:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="apple-touch-icon" id="appleTouchIcon">
+    <link rel="icon" id="favIcon">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="container locked" id="mainAppContainer">
+    <section class="card">
+        <h2><span>🕒 Графік занять</span></h2>
+        <div class="schedule-toolbar">
+            <div class="schedule-days-bar" id="scheduleDaysBar"></div>
+            <div class="schedule-subfilters">
+                <div class="quick-tabs-row" id="scheduleTeacherTabs"></div>
+                <select id="scheduleCourseFilter" onchange="renderPage()" style="padding: 7px 12px; font-size: 0.85rem; font-weight: 700;">
+                    <option value="all">📚 Усі курси</option>
+                    <option value="Англійська мова">Англійська мова</option>
+                    <option value="Польська мова">Польська мова</option>
+                    <option value="Підготовка до школи">Підготовка до школи</option>
+                </select>
+            </div>
+        </div>
+        <div class="schedule-grid" id="scheduleGrid"></div>
+    </section>
+</div>
+
+<script src="common.js"></script>
+<script>
+    const TODAY_DAY_CODE = ({ 1: 'Пн', 2: 'Вт', 3: 'Ср', 4: 'Чт', 5: 'Пт', 6: 'Сб' })[new Date().getDay()] || 'Пн';
+    let activeScheduleDay = TODAY_DAY_CODE;
+    let activeScheduleTeacher = 'all';
+
+    function setScheduleDay(dayCode) { activeScheduleDay = dayCode; renderPage(); }
+    function setScheduleTeacher(val) { activeScheduleTeacher = val; renderPage(); }
+    function getSchedulePaymentIcon(status) { return status === 'free' ? '🎁' : '₴'; }
+
+    function renderPage() {
+        const courseFilter = document.getElementById('scheduleCourseFilter').value;
+        const schedStudents = students.filter(s =>
+            (activeScheduleTeacher === 'all' || s.teacher === activeScheduleTeacher) &&
+            (courseFilter === 'all' || s.course === courseFilter)
+        );
+
+        document.getElementById('scheduleDaysBar').innerHTML = DAYS_ORDER.map(dayCode => {
+            const count = schedStudents.filter(s => Array.isArray(s.days) && s.days.includes(dayCode)).length;
+            const isToday = dayCode === TODAY_DAY_CODE;
+            return `
+                <button type="button" class="sched-day-btn ${activeScheduleDay === dayCode ? 'active' : ''}" onclick="setScheduleDay('${dayCode}')">
+                    ${isToday ? '<span class="today-badge">Сьогодні</span>' : ''}
+                    <span class="day-short">${dayCode}</span>
+                    <span class="day-subcount">${count} учн.</span>
+                </button>
+            `;
+        }).join('') + `
+            <button type="button" class="sched-day-btn ${activeScheduleDay === 'all' ? 'active' : ''}" onclick="setScheduleDay('all')">
+                <span class="day-short">Усі дні</span>
+                <span class="day-subcount">Пн–Сб</span>
+            </button>
+        `;
+
+        const teachers = [
+            { id: 'all', label: 'Усі викладачі' },
+            { id: 'Інна', label: '👩‍🏫 Інна' },
+            { id: 'Маша', label: '👩‍🏫 Маша' },
+            { id: 'Надя', label: '👩‍🏫 Надя' }
+        ];
+        document.getElementById('scheduleTeacherTabs').innerHTML = teachers.map(t => `
+            <button type="button" class="quick-tab ${activeScheduleTeacher === t.id ? 'active' : ''}" onclick="setScheduleTeacher('${t.id}')">${t.label}</button>
+        `).join('');
+
+        const grid = document.getElementById('scheduleGrid');
+        grid.innerHTML = '';
+        const daysToRender = activeScheduleDay === 'all' ? DAYS_ORDER : [activeScheduleDay];
+        grid.classList.toggle('single-day-mode', daysToRender.length === 1);
+
+        daysToRender.forEach(dayCode => {
+            const dayStudents = schedStudents.filter(s => Array.isArray(s.days) && s.days.includes(dayCode));
+            const isToday = dayCode === TODAY_DAY_CODE;
+            let html = `
+                <div class="day-column">
+                    <div class="day-header-banner ${isToday ? 'is-today' : ''}">
+                        <div class="day-header-title">
+                            <span>${DAYS_FULL[dayCode]}</span>
+                            ${isToday ? '<span style="font-size:0.72rem; background:rgba(255,255,255,0.22); padding:2px 8px; border-radius:10px;">Сьогодні</span>' : ''}
+                        </div>
+                        <span class="day-header-pill">${dayStudents.length} учн.</span>
+                    </div>
+                    <div class="day-timeline-body">
+            `;
+
+            if (dayStudents.length === 0) {
+                html += `<div class="empty-day-box"><span>📭</span>Занять на цей день за обраними фільтрами немає</div>`;
+            } else {
+                const byTime = {};
+                dayStudents.forEach(s => { if (!byTime[s.time]) byTime[s.time] = []; byTime[s.time].push(s); });
+                Object.keys(byTime).sort().forEach(time => {
+                    const group = sortStudentsAlphabetically(byTime[time]);
+                    html += `
+                        <div class="time-slot-card">
+                            <div class="time-slot-header">
+                                <span class="time-pill">⏰ ${time}</span>
+                                <span class="time-slot-count">${group.length} ${group.length === 1 ? 'учень' : (group.length < 5 ? 'учні' : 'учнів')}</span>
+                            </div>
+                            <div class="slot-students-list">
+                    `;
+                    group.forEach(st => {
+                        const status = getStudentPaymentStatus(st);
+                        const paidDate = status === 'paid' ? getStudentPaymentDate(st) : '';
+                        const tip = status === 'paid' ? (paidDate ? `Оплачено (${formatDateUkr(paidDate)})` : 'Оплачено') : (status === 'free' ? 'Безкоштовно' : 'Не оплачено');
+                        html += `
+                            <div class="sched-student-item ${getCourseShortClass(st.course)}">
+                                <div class="sched-card-top">
+                                    <div class="sched-student-name">${escapeHtml(st.name)}</div>
+                                    <div class="sched-top-actions">
+                                        <button type="button" class="mini-icon-btn edit" onclick="openEditModal(${st.id})" title="Редагувати">✏️</button>
+                                        <button type="button" class="mini-icon-btn del" onclick="deleteStudent(${st.id})" title="Видалити">🗑️</button>
+                                    </div>
+                                </div>
+                                <div class="sched-card-bottom">
+                                    <div class="sched-meta-inline">
+                                        ${getCourseCompactBadge(st.course)}
+                                        ${st.grade ? `<span class="mini-tag">${escapeHtml(st.grade)}</span>` : ''}
+                                        ${st.teacher ? `<span class="mini-tag">👩‍🏫 ${escapeHtml(st.teacher)}</span>` : ''}
+                                    </div>
+                                    <button type="button" class="sched-pay-icon ${status}" onclick="togglePayment(${st.id})" aria-label="${tip}" title="${tip}">
+                                        ${getSchedulePaymentIcon(status)}
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    html += `</div></div>`;
+                });
+            }
+            html += `</div></div>`;
+            grid.insertAdjacentHTML('beforeend', html);
+        });
+    }
+
+    initApp('schedule', renderPage);
+</script>
+</body>
+</html>
