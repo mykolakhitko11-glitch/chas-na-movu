@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Час на мову — Додати учня</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jura:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="apple-touch-icon" id="appleTouchIcon">
+    <link rel="icon" id="favIcon">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="container locked" id="mainAppContainer">
+    <section class="card">
+        <h2>➕ Додати учня</h2>
+        <form id="studentForm" onsubmit="addStudent(event)">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="studentName">Ім'я та прізвище учня *</label>
+                    <input type="text" id="studentName" placeholder="Напр.: Олена Ковальчук" required>
+                </div>
+                <div class="form-group">
+                    <label for="studentGrade">Клас *</label>
+                    <select id="studentGrade" required>
+                        <option value="Дошкільнята">Дошкільнята</option>
+                        <option value="1 клас" selected>1 клас</option><option value="2 клас">2 клас</option>
+                        <option value="3 клас">3 клас</option><option value="4 клас">4 клас</option>
+                        <option value="5 клас">5 клас</option><option value="6 клас">6 клас</option>
+                        <option value="7 клас">7 клас</option><option value="8 клас">8 клас</option>
+                        <option value="9 клас">9 клас</option><option value="10 клас">10 клас</option>
+                        <option value="11 клас">11 клас</option><option value="Дорослий">Дорослий</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="teacher">Викладач *</label>
+                    <select id="teacher" required>
+                        <option value="Інна">Інна</option>
+                        <option value="Маша">Маша</option>
+                        <option value="Надя">Надя</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="course">Курс *</label>
+                    <select id="course" onchange="updateDefaultPrice()" required>
+                        <option value="Англійська мова">Англійська мова</option>
+                        <option value="Польська мова">Польська мова</option>
+                        <option value="Підготовка до школи">Підготовка до школи</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="coursePrice">Вартість (грн/міс) *</label>
+                    <input type="number" id="coursePrice" value="1600" min="0" step="50" required>
+                </div>
+                <div class="form-group">
+                    <label for="studyTime">Час навчання *</label>
+                    <input type="time" id="studyTime" value="15:00" required>
+                </div>
+                <div class="form-group">
+                    <label for="paidStatus">Оплата (<span class="current-month-inline"></span>)</label>
+                    <select id="paidStatus" onchange="onAddStatusChange()">
+                        <option value="paid">✅ Оплачено</option>
+                        <option value="unpaid" selected>❌ Не оплачено</option>
+                        <option value="free">🎁 Безкоштовно</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 16px;">
+                <label>Дні навчання (оберіть один або декілька) *</label>
+                <div class="days-selector" id="daysCheckboxes">
+                    <label class="day-chip"><input type="checkbox" value="Пн"> Понеділок</label>
+                    <label class="day-chip"><input type="checkbox" value="Вт"> Вівторок</label>
+                    <label class="day-chip"><input type="checkbox" value="Ср"> Середа</label>
+                    <label class="day-chip"><input type="checkbox" value="Чт"> Четвер</label>
+                    <label class="day-chip"><input type="checkbox" value="Пт"> П'ятниця</label>
+                    <label class="day-chip"><input type="checkbox" value="Сб"> Субота</label>
+                </div>
+            </div>
+
+            <div style="margin-top: 18px;">
+                <button type="submit" class="btn btn-primary">Зберегти учня</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+<script src="common.js"></script>
+<script>
+    function updateDefaultPrice() {
+        const course = document.getElementById('course').value;
+        if (course === 'Підготовка до школи') document.getElementById('studentGrade').value = 'Дошкільнята';
+        if (document.getElementById('paidStatus').value !== 'free') {
+            document.getElementById('coursePrice').value = COURSE_PRICES[course] || 1500;
+        }
+    }
+
+    function onAddStatusChange() {
+        const status = document.getElementById('paidStatus').value;
+        const priceInput = document.getElementById('coursePrice');
+        if (status === 'free') priceInput.value = 0;
+        else if (Number(priceInput.value) === 0) updateDefaultPrice();
+    }
+
+    async function addStudent(event) {
+        event.preventDefault();
+        const name = document.getElementById('studentName').value.trim();
+        const grade = document.getElementById('studentGrade').value;
+        const teacher = document.getElementById('teacher').value;
+        const course = document.getElementById('course').value;
+        const status = normalizePaymentStatus(document.getElementById('paidStatus').value);
+        const price = status === 'free' ? 0 : (Number(document.getElementById('coursePrice').value) || 0);
+        const time = document.getElementById('studyTime').value;
+        const selectedDays = Array.from(document.querySelectorAll('#daysCheckboxes input:checked')).map(cb => cb.value);
+
+        if (selectedDays.length === 0) {
+            alert('Будь ласка, оберіть хоча б один день навчання!');
+            return;
+        }
+
+        await loadFromFirebase(true);
+        students.push({
+            id: Date.now(),
+            name, grade, teacher, course, price, days: selectedDays, time,
+            paid: selectedMonth === INITIAL_MONTH_KEY ? (status === 'free' ? 'free' : status === 'paid') : false,
+            payments: { [selectedMonth]: status },
+            paymentDates: status === 'paid' ? { [selectedMonth]: getLocalDateISO() } : {}
+        });
+
+        await saveToFirebase();
+        window.location.href = 'index.html';
+    }
+
+    initApp('add', null);
+</script>
+</body>
+</html>
