@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Час на мову — Фінанси</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jura:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="apple-touch-icon" id="appleTouchIcon">
+    <link rel="icon" id="favIcon">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="container locked" id="mainAppContainer">
+    <section class="card">
+        <h2><span>💰 Фінансовий підсумок</span></h2>
+
+        <div class="daily-income-panel">
+            <div class="daily-income-header">
+                <div class="daily-income-title">💵 Оплати за день</div>
+                <div class="daily-date-controls">
+                    <button type="button" class="month-nav-btn" onclick="changeReportDate(-1)" title="Попередній день">◀</button>
+                    <input type="date" id="reportDateInput" onchange="onReportDateChange()">
+                    <button type="button" class="month-nav-btn" onclick="changeReportDate(1)" title="Наступний день">▶</button>
+                </div>
+            </div>
+            <div id="dailyIncomeContent"></div>
+        </div>
+
+        <div class="finance-grid" id="financeSummaryCards"></div>
+        <div class="teachers-earnings-title">👩‍🏫 Розподіл заробітку за оплачені заняття (<span class="current-month-inline"></span>)</div>
+        <div class="teachers-earnings-grid" id="teachersEarningsGrid"></div>
+    </section>
+</div>
+
+<script src="common.js"></script>
+<script>
+    const DAILY_PAYMENTS_VISIBLE_LIMIT = 4;
+    let selectedReportDate = getLocalDateISO();
+    let isDailyPaymentsExpanded = false;
+
+    function changeReportDate(deltaDays) {
+        const base = new Date(selectedReportDate + 'T12:00:00');
+        base.setDate(base.getDate() + deltaDays);
+        selectedReportDate = getLocalDateISO(base);
+        isDailyPaymentsExpanded = false;
+        document.getElementById('reportDateInput').value = selectedReportDate;
+        renderDailyIncome();
+    }
+
+    function onReportDateChange() {
+        const val = document.getElementById('reportDateInput').value;
+        if (val) {
+            selectedReportDate = val;
+            isDailyPaymentsExpanded = false;
+            renderDailyIncome();
+        }
+    }
+
+    function toggleDailyPaymentsExpand() {
+        isDailyPaymentsExpanded = !isDailyPaymentsExpanded;
+        renderDailyIncome();
+    }
+
+    function renderDailyIncome() {
+        const inputEl = document.getElementById('reportDateInput');
+        if (inputEl && inputEl.value !== selectedReportDate) inputEl.value = selectedReportDate;
+
+        const dailyEntries = [];
+        let dailySum = 0;
+
+        students.forEach(s => {
+            if (s.payments && typeof s.payments === 'object') {
+                Object.keys(s.payments).forEach(monthKey => {
+                    if (normalizePaymentStatus(s.payments[monthKey]) === 'paid' && getStudentPaymentDate(s, monthKey) === selectedReportDate) {
+                        const price = getStudentPrice(s);
+                        dailyEntries.push({
+                            name: s.name,
+                            teacher: getStudentTeacher(s),
+                            course: s.course,
+                            price,
+                            monthKey
+                        });
+                        dailySum += price;
+                    }
+                });
+            }
+        });
+
+        dailyEntries.sort((a, b) => (a.name || '').localeCompare((b.name || '').trim(), 'uk', { sensitivity: 'base' }));
+        const dateLabel = formatDateUkr(selectedReportDate);
+        const shouldCollapse = !isDailyPaymentsExpanded && dailyEntries.length > DAILY_PAYMENTS_VISIBLE_LIMIT;
+        const visible = shouldCollapse ? dailyEntries.slice(0, DAILY_PAYMENTS_VISIBLE_LIMIT) : dailyEntries;
+
+        let listHtml = '';
+        if (dailyEntries.length === 0) {
+            listHtml = `<div class="daily-empty-note">За ${dateLabel} відміток про оплату ще немає</div>`;
+        } else {
+            listHtml = `<div class="daily-payments-list">` + visible.map(item => `
+                <div class="daily-payment-row">
+                    <div class="daily-payment-left">
+                        <strong>${escapeHtml(item.name)}</strong>
+                        <span class="teacher-pill">👩‍🏫 ${escapeHtml(item.teacher)}</span>
+                        ${getCourseCompactBadge(item.course)}
+                        <span class="mini-tag">за ${formatMonthUkr(item.monthKey)}</span>
+                    </div>
+                    <div class="daily-payment-sum">+ ${formatMoney(item.price)}</div>
+                </div>
+            `).join('') + `</div>`;
+
+            if (dailyEntries.length > DAILY_PAYMENTS_VISIBLE_LIMIT) {
+                const text = isDailyPaymentsExpanded
+                    ? `🔼 Згорнути список (показати перших ${DAILY_PAYMENTS_VISIBLE_LIMIT})`
+                    : `🔽 Показати всіх учнів (ще ${dailyEntries.length - DAILY_PAYMENTS_VISIBLE_LIMIT})`;
+                listHtml += `
+                    <div class="daily-expand-wrap">
+                        <button type="button" class="btn-daily-expand" onclick="toggleDailyPaymentsExpand()">
+                            ${text}
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        document.getElementById('dailyIncomeContent').innerHTML = `
+            <div class="daily-income-summary">
+                <div>
+                    <div style="font-size:0.82rem; font-weight:700; color:var(--muted);">Сума оплат за ${dateLabel}</div>
+                    <div class="daily-income-amount">${formatMoney(dailySum)}</div>
+                </div>
+                <div class="daily-income-count">Оплат за день: <strong>${dailyEntries.length}</strong></div>
+            </div>
+            ${listHtml}
+        `;
+    }
+
+    function renderPage() {
+        renderDailyIncome();
+
+        let totalPaid = 0;
+        let totalDebt = 0;
+        let paidStudentsCount = 0;
+        let debtStudentsCount = 0;
+        let freeStudentsCount = 0;
+
+        let mashaEarned = 0, mashaPaidCount = 0;
+        let nadiaEarned = 0, nadiaPaidCount = 0;
+        let innaOwnEarned = 0, innaOwnPaidCount = 0, innaFromOthersEarned = 0;
+
+        students.forEach(s => {
+            const status = getStudentPaymentStatus(s, selectedMonth);
+            if (status === 'free') {
+                freeStudentsCount++;
+                return;
+            }
+
+            const price = getStudentPrice(s);
+            const teacher = getStudentTeacher(s);
+
+            if (status === 'paid') {
+                totalPaid += price;
+                paidStudentsCount++;
+
+                if (teacher === 'Маша') {
+                    const share = Math.min(price, TEACHER_RATES['Маша']);
+                    mashaEarned += share;
+                    mashaPaidCount++;
+                    innaFromOthersEarned += Math.max(0, price - share);
+                } else if (teacher === 'Надя') {
+                    const share = Math.min(price, TEACHER_RATES['Надя']);
+                    nadiaEarned += share;
+                    nadiaPaidCount++;
+                    innaFromOthersEarned += Math.max(0, price - share);
+                } else {
+                    innaOwnEarned += price;
+                    innaOwnPaidCount++;
+                }
+            } else {
+                totalDebt += price;
+                debtStudentsCount++;
+            }
+        });
+
+        const payableStudents = students.length - freeStudentsCount;
+        const totalExpected = totalPaid + totalDebt;
+        const paidPercent = totalExpected > 0 ? Math.round((totalPaid / totalExpected) * 100) : 0;
+        const innaTotalEarned = innaOwnEarned + innaFromOthersEarned;
+
+        document.getElementById('financeSummaryCards').innerHTML = `
+            <div class="finance-box total-box">
+                <div class="finance-label">📊 Загальна сума з учнів (${formatMonthUkr(selectedMonth)})</div>
+                <div class="finance-value">${formatMoney(totalExpected)}</div>
+                <div class="finance-sub">Платних учнів: ${payableStudents} • Зібрано: ${paidPercent}%</div>
+            </div>
+            <div class="finance-box paid-box">
+                <div class="finance-label">✅ Оплатили (${formatMonthUkr(selectedMonth)})</div>
+                <div class="finance-value">${formatMoney(totalPaid)}</div>
+                <div class="finance-sub">Оплатили: ${paidStudentsCount} з ${payableStudents} учн.${freeStudentsCount > 0 ? ` • Безкоштовно: ${freeStudentsCount}` : ''}</div>
+            </div>
+            <div class="finance-box debt-box">
+                <div class="finance-label">⏳ Ще не оплатили (${formatMonthUkr(selectedMonth)})</div>
+                <div class="finance-value">${formatMoney(totalDebt)}</div>
+                <div class="finance-sub">Не оплатили: ${debtStudentsCount} учн.</div>
+            </div>
+        `;
+
+        document.getElementById('teachersEarningsGrid').innerHTML = `
+            <div class="teacher-earn-card inna-card">
+                <div class="teacher-earn-top">
+                    <span>👩‍🏫 Інна</span>
+                    <span class="badge badge-en">Власні + залишок</span>
+                </div>
+                <div class="teacher-earn-amount">${formatMoney(innaTotalEarned)}</div>
+                <div class="teacher-earn-detail">
+                    Свої учні (${innaOwnPaidCount}): <strong>${formatMoney(innaOwnEarned)}</strong><br>
+                    З учнів Маші та Наді: <strong>${formatMoney(innaFromOthersEarned)}</strong>
+                </div>
+            </div>
+            <div class="teacher-earn-card">
+                <div class="teacher-earn-top">
+                    <span>👩‍🏫 Маша</span>
+                    <span class="teacher-pill">${TEACHER_RATES['Маша']} грн / дит.</span>
+                </div>
+                <div class="teacher-earn-amount">${formatMoney(mashaEarned)}</div>
+                <div class="teacher-earn-detail">
+                    Оплатили: <strong>${mashaPaidCount} учн.</strong> (× ${TEACHER_RATES['Маша']} грн)
+                </div>
+            </div>
+            <div class="teacher-earn-card">
+                <div class="teacher-earn-top">
+                    <span>👩‍🏫 Надя</span>
+                    <span class="teacher-pill">${TEACHER_RATES['Надя']} грн / дит.</span>
+                </div>
+                <div class="teacher-earn-amount">${formatMoney(nadiaEarned)}</div>
+                <div class="teacher-earn-detail">
+                    Оплатили: <strong>${nadiaPaidCount} учн.</strong> (× ${TEACHER_RATES['Надя']} грн)
+                </div>
+            </div>
+        `;
+    }
+
+    initApp('finance', renderPage);
+</script>
+</body>
+</html>
